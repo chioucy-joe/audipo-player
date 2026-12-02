@@ -417,15 +417,17 @@
       color: #fff;
     }
 
+    /* 分段操作列：上分段、下分段、往前微移、往後微移、✕ 刪▼、＋ 新增▼（最右邊） */
     .marker-ctrl-grid {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
     }
 
+    /* 播放控制列：倒退、前進、播放、A-B循環、重播段 */
     .main-transport-grid {
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 6px;
       align-items: center;
     }
@@ -446,8 +448,8 @@
 
     .ctrl-btn {
       height: 42px;
-      font-size: 12px;
-      padding: 4px;
+      font-size: 11px;
+      padding: 4px 2px;
     }
 
     /* 側邊欄控制台 */
@@ -713,9 +715,10 @@
     <div class="marker-ctrl-grid">
       <button class="btn ctrl-btn" id="prevMarkerBtn" title="跳至上一個分段點">▲ 上分段</button>
       <button class="btn ctrl-btn" id="nextMarkerBtn" title="跳至下一個分段點">▼ 下分段</button>
-      <button class="btn ctrl-btn" id="nudgeBackBtn" title="將選中分段點往前微調">◀ 移分段</button>
-      <button class="btn ctrl-btn" id="nudgeForwardBtn" title="將選中分段點往後微調">移分段 ▶</button>
-      <button class="btn btn-yellow ctrl-btn" id="addMarkerBtn" title="在目前時間新增黃色分段點">＋ 新增點</button>
+      <button class="btn ctrl-btn" id="nudgeBackBtn" title="將選中分段點往前微移">◀ 微移</button>
+      <button class="btn ctrl-btn" id="nudgeForwardBtn" title="將選中分段點往後微移">微移 ▶</button>
+      <button class="btn btn-danger ctrl-btn" id="deleteMarkerBtn" title="刪除目前選中分段點">✕ 刪▼</button>
+      <button class="btn btn-yellow ctrl-btn" id="addMarkerBtn" title="在目前時間新增黃色分段點">＋ 新增▼</button>
     </div>
 
     <div class="main-transport-grid">
@@ -724,7 +727,6 @@
       <button class="btn-play" id="playPauseBtn" title="播放 / 暫停">▶</button>
       <button class="btn ctrl-btn" id="abLoopBtn" title="以目前與下一個分段點做 A-B 循環重播">A-B 循環</button>
       <button class="btn ctrl-btn" id="replaySegBtn" title="重播目前所在分段">↻ 重播段</button>
-      <button class="btn btn-danger ctrl-btn" id="deleteMarkerBtn" title="刪除目前選中分段點">✕ 刪點</button>
     </div>
   </footer>
 
@@ -1056,8 +1058,8 @@
 
       el.nudgeStepValueLabel.textContent = `${state.nudgeStep} 秒`;
       el.customNudgeStepInput.value = String(state.nudgeStep);
-      el.nudgeBackBtn.title = `將選中分段點往前微調 ${state.nudgeStep} 秒`;
-      el.nudgeForwardBtn.title = `將選中分段點往後微調 ${state.nudgeStep} 秒`;
+      el.nudgeBackBtn.title = `將選中分段點往前微移 ${state.nudgeStep} 秒`;
+      el.nudgeForwardBtn.title = `將選中分段點往後微移 ${state.nudgeStep} 秒`;
       el.nudgePresets.forEach((pill) => {
         pill.classList.toggle('active', Math.abs(Number(pill.dataset.step) - state.nudgeStep) < 0.005);
       });
@@ -1218,113 +1220,3 @@
         const raw = localStorage.getItem(key);
         if (!raw) return null;
         return JSON.parse(raw);
-      } catch {
-        return null;
-      }
-    }
-
-    function sortMarkersAndKeepSelection(targetTime = null) {
-      state.markers = Array.from(
-        new Set(state.markers.map((t) => Number(Math.max(0, Math.min(state.duration || t, t)).toFixed(2))))
-      ).sort((a, b) => a - b);
-
-      if (state.markers.length === 0) {
-        state.selectedIndex = -1;
-        state.abLoopEnabled = false;
-        state.abStart = null;
-        state.abEnd = null;
-        return;
-      }
-
-      if (targetTime !== null) {
-        let bestIdx = 0;
-        let bestDiff = Math.abs(state.markers[0] - targetTime);
-        for (let i = 1; i < state.markers.length; i++) {
-          const d = Math.abs(state.markers[i] - targetTime);
-          if (d < bestDiff) {
-            bestDiff = d;
-            bestIdx = i;
-          }
-        }
-        state.selectedIndex = bestIdx;
-      } else if (state.selectedIndex >= state.markers.length) {
-        state.selectedIndex = state.markers.length - 1;
-      } else if (state.selectedIndex < 0) {
-        state.selectedIndex = 0;
-      }
-    }
-
-    function syncPlayheadOnly() {
-      if (!state.duration || state.duration <= 0) return;
-      const rowSec = state.rowSeconds;
-      const totalRows = Math.max(1, Math.ceil(state.duration / rowSec));
-      const currentT = audio.src ? (audio.currentTime || 0) : (state.savedTime || 0);
-      const currentRowIdx = Math.min(totalRows - 1, Math.max(0, Math.floor(currentT / rowSec)));
-
-      if (currentRowIdx !== state.activeRowIndex) {
-        const prevRow = el.timelineContainer.querySelector(`.bar-row[data-row-index="${state.activeRowIndex}"]`);
-        if (prevRow) prevRow.classList.remove('current-row');
-        const nextRow = el.timelineContainer.querySelector(`.bar-row[data-row-index="${currentRowIdx}"]`);
-        if (nextRow) nextRow.classList.add('current-row');
-        state.activeRowIndex = currentRowIdx;
-      }
-
-      const rows = el.timelineContainer.querySelectorAll('.bar-row');
-      rows.forEach((rowDiv) => {
-        const r = Number(rowDiv.dataset.rowIndex);
-        const rowStart = r * rowSec;
-        const rowEnd = Math.min(state.duration, (r + 1) * rowSec);
-        const span = Math.max(0.001, rowEnd - rowStart);
-        const track = rowDiv.querySelector('.bar-track');
-        if (!track) return;
-
-        let playedEl = track.querySelector('.bar-played');
-        if (currentT > rowStart) {
-          const playedRatio = Math.min(1, (currentT - rowStart) / span);
-          if (!playedEl) {
-            playedEl = document.createElement('div');
-            playedEl.className = 'bar-played';
-            track.prepend(playedEl);
-          }
-          playedEl.style.width = `${(playedRatio * 100).toFixed(3)}%`;
-        } else if (playedEl) {
-          playedEl.remove();
-        }
-
-        let thumb = track.querySelector('.playhead-thumb');
-        if (currentT >= rowStart && currentT <= rowEnd) {
-          const headPct = Math.min(100, Math.max(0, ((currentT - rowStart) / span) * 100));
-          if (!thumb) {
-            thumb = document.createElement('div');
-            thumb.className = 'playhead-thumb';
-            track.appendChild(thumb);
-          }
-          thumb.style.left = `${headPct.toFixed(3)}%`;
-        } else if (thumb) {
-          thumb.remove();
-        }
-      });
-    }
-
-    function renderTimeline() {
-      if (!state.duration || state.duration <= 0) {
-        el.timelineContainer.innerHTML = '';
-        el.timelineContainer.appendChild(el.emptyState);
-        el.emptyState.style.display = 'flex';
-        state.activeRowIndex = -1;
-        return;
-      }
-
-      const prevScrollTop = el.timelineContainer.scrollTop;
-      const rowSec = state.rowSeconds;
-      const totalRows = Math.max(1, Math.ceil(state.duration / rowSec));
-      const currentT = audio.src ? (audio.currentTime || 0) : (state.savedTime || 0);
-      const currentRowIdx = Math.min(totalRows - 1, Math.max(0, Math.floor(currentT / rowSec)));
-      state.activeRowIndex = currentRowIdx;
-
-      const frag = document.createDocumentFragment();
-
-      for (let r = 0; r < totalRows; r++) {
-        const rowStart = r * rowSec;
-        const rowEnd = Math.min(state.duration, (r + 1) * rowSec);
-        const span = Math.max(0.001, rowEnd - rowStart);
