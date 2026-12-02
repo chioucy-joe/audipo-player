@@ -1,4 +1,4 @@
-const CACHE_NAME = 'audipo-bar-pwa-v11';
+const CACHE_NAME = 'audipo-bar-pwa-v12';
 const CORE_ASSETS = [
   './',
   './index.html',
