@@ -88,6 +88,8 @@
       align-items: center;
       gap: 6px;
       flex-shrink: 0;
+      flex-wrap: wrap;
+      justify-content: flex-end;
     }
 
     .btn {
@@ -103,7 +105,7 @@
       align-items: center;
       justify-content: center;
       gap: 4px;
-      transition: background 0.12s, transform 0.08s;
+      transition: background 0.12s, transform 0.08s, border-color 0.12s;
     }
 
     .btn:active {
@@ -161,6 +163,14 @@
       padding: 6px 10px 14px;
       background: var(--bg-main);
       scroll-behavior: smooth;
+      position: relative;
+      transition: background 0.15s, outline 0.15s;
+    }
+
+    .timeline-container.drag-over {
+      background: rgba(37, 99, 235, 0.12);
+      outline: 2px dashed #3b82f6;
+      outline-offset: -6px;
     }
 
     .empty-state {
@@ -173,6 +183,17 @@
       color: var(--text-sub);
       padding: 24px;
       gap: 12px;
+    }
+
+    .drop-hint-box {
+      margin-top: 4px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px dashed #3b445b;
+      background: #141820;
+      font-size: 12px;
+      color: #b8c2d8;
+      line-height: 1.6;
     }
 
     .bar-row {
@@ -386,8 +407,10 @@
     <div class="top-actions">
       <button class="btn" id="exportBtn" title="匯出目前音檔分段 JSON">匯出</button>
       <button class="btn" id="importJsonBtn" title="匯入分段 JSON">匯入</button>
+      <button class="btn" id="openAllFilesBtn" title="不限副檔名選取檔案（若檔案反灰可改用此鈕）">全部檔案</button>
       <button class="btn btn-primary" id="openFileBtn">Open 音檔</button>
-      <input type="file" id="audioFileInput" accept="audio/*" />
+      <input type="file" id="audioFileInput" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.mp4,.3gp,.caf,.aiff,.flac,.opus" />
+      <input type="file" id="allFileInput" />
       <input type="file" id="jsonFileInput" accept="application/json" />
     </div>
   </header>
@@ -403,10 +426,11 @@
   <main class="timeline-container" id="timelineContainer">
     <div class="empty-state" id="emptyState">
       <div style="font-size: 36px;">▼</div>
-      <div style="font-size: 16px; font-weight: 600; color: #e2e8f0;">點擊右上角「Open 音檔」開始練習</div>
-      <div style="font-size: 13px; max-width: 360px; line-height: 1.6;">
-        支援 MP3、M4A、WAV、OGG 等音訊。<br />
-        設定的黃色三角分段點會依個別音檔自動儲存，下次開啟同檔名與大小的音檔會直接顯示。
+      <div style="font-size: 16px; font-weight: 600; color: #e2e8f0;">點擊右上角「Open 音檔」或拖曳音檔進來</div>
+      <div class="drop-hint-box">
+        • 若特定檔案在選檔視窗反灰，請改按右上角<strong>「全部檔案」</strong>。<br />
+        • 電腦端也可直接把音檔<strong>拖曳</strong>到此區域載入。<br />
+        • 黃色三角分段點會隨個別音檔自動儲存，下次開啟同檔名與大小的音檔會直接顯示。
       </div>
     </div>
   </main>
@@ -469,7 +493,9 @@
       fileTitle: document.getElementById('fileTitle'),
       saveStatus: document.getElementById('saveStatus'),
       openFileBtn: document.getElementById('openFileBtn'),
+      openAllFilesBtn: document.getElementById('openAllFilesBtn'),
       audioFileInput: document.getElementById('audioFileInput'),
+      allFileInput: document.getElementById('allFileInput'),
       exportBtn: document.getElementById('exportBtn'),
       importJsonBtn: document.getElementById('importJsonBtn'),
       jsonFileInput: document.getElementById('jsonFileInput'),
@@ -786,10 +812,7 @@
       }
     }
 
-    el.openFileBtn.addEventListener('click', () => el.audioFileInput.click());
-
-    el.audioFileInput.addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
+    function loadAudioFile(file) {
       if (!file) return;
 
       const url = URL.createObjectURL(file);
@@ -803,6 +826,10 @@
 
       audio.onloadedmetadata = () => {
         state.duration = audio.duration || 0;
+        if (!state.duration || !isFinite(state.duration)) {
+          alert('無法讀取此檔案的音訊長度，請確認是否為可播放的音訊檔。');
+          return;
+        }
         state.rowSeconds = computeRowSeconds(state.duration);
         state.fileKey = buildFileKey(file, state.duration);
 
@@ -835,6 +862,44 @@
         updateProgressVisuals();
         scrollToCurrentRowIfNeeded();
       };
+    }
+
+    el.openFileBtn.addEventListener('click', () => el.audioFileInput.click());
+    el.openAllFilesBtn.addEventListener('click', () => el.allFileInput.click());
+
+    el.audioFileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      loadAudioFile(file);
+      e.target.value = '';
+    });
+
+    el.allFileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      loadAudioFile(file);
+      e.target.value = '';
+    });
+
+    // 拖曳檔案載入支援
+    ['dragenter', 'dragover'].forEach((evtName) => {
+      el.timelineContainer.addEventListener(evtName, (e) => {
+        e.preventDefault();
+        el.timelineContainer.classList.add('drag-over');
+      });
+    });
+
+    ['dragleave', 'dragend', 'drop'].forEach((evtName) => {
+      el.timelineContainer.addEventListener(evtName, (e) => {
+        e.preventDefault();
+        el.timelineContainer.classList.remove('drag-over');
+      });
+    });
+
+    el.timelineContainer.addEventListener('drop', (e) => {
+      e.preventDefault();
+      const files = e.dataTransfer && e.dataTransfer.files;
+      if (files && files.length > 0) {
+        loadAudioFile(files[0]);
+      }
     });
 
     el.playPauseBtn.addEventListener('click', () => {
@@ -1063,9 +1128,9 @@
         }
       };
       reader.readAsText(f);
+      e.target.value = '';
     });
 
-    // 註冊 Service Worker 啟用離線快取
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch((err) => {
