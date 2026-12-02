@@ -196,7 +196,6 @@
       font-weight: 600;
     }
 
-    /* 手機手指上下滑動區域 */
     .timeline-container {
       flex: 1 1 auto;
       min-height: 0;
@@ -205,7 +204,7 @@
       -webkit-overflow-scrolling: touch;
       touch-action: pan-y;
       overscroll-behavior-y: contain;
-      padding: 6px 10px 24px;
+      padding: 4px 10px 4px;
       background: var(--bg-main);
       position: relative;
       transition: background 0.15s, outline 0.15s;
@@ -225,13 +224,24 @@
       justify-content: center;
       text-align: center;
       color: var(--text-sub);
-      padding: 24px;
-      gap: 12px;
+      padding: 20px;
+      gap: 10px;
+    }
+
+    .resume-banner {
+      background: rgba(37, 99, 235, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      color: #dbeafe;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      line-height: 1.5;
+      max-width: 380px;
     }
 
     .drop-hint-box {
-      margin-top: 4px;
-      padding: 12px 16px;
+      margin-top: 2px;
+      padding: 10px 14px;
       border-radius: 10px;
       border: 1px dashed #3b445b;
       background: #141820;
@@ -267,7 +277,6 @@
       font-weight: 700;
     }
 
-    /* 允許在橫條上垂直滑動，僅在拖曳黃色分段點時鎖定手勢 */
     .bar-track-wrap {
       position: relative;
       flex: 1;
@@ -634,10 +643,11 @@
     <div class="empty-state" id="emptyState">
       <div style="font-size: 36px;">▼</div>
       <div style="font-size: 16px; font-weight: 600; color: #e2e8f0;">點擊右上角「Open 音檔」或拖曳音檔進來</div>
+      <div class="resume-banner" id="resumeBanner" style="display:none;"></div>
       <div class="drop-hint-box">
-        • 支援 MP3、M4A、WAV、OGG 等常見音訊檔案。<br />
-        • 長音檔可直接在橫條清單上<strong>上下滑動</strong>瀏覽。<br />
-        • 黃色三角分段點會隨個別音檔自動儲存，下次開啟同檔名與大小的音檔會直接顯示。
+        • 載入音檔時會自動計算滿版列數，完整呈現整段音訊條。<br />
+        • 黃色三角分段點與上次停留時間會隨個別音檔自動儲存。<br />
+        • 重開 App 時會還原上次紀錄並停在暫停狀態，按 ▶ 即可接續。
       </div>
     </div>
   </main>
@@ -737,6 +747,7 @@
 
     const STORAGE_PREFIX = 'audipo_bar_markers_v1::';
     const PREF_STORAGE_KEY = 'audipo_bar_ui_prefs_v1';
+    const LAST_SESSION_KEY = 'audipo_bar_last_session_v1';
 
     const DEFAULT_PREFS = {
       barColor: '#2b7fff',
@@ -782,6 +793,7 @@
       fileName: '',
       fileSize: 0,
       duration: 0,
+      savedTime: 0,
       rowSeconds: initPrefs.rowSeconds,
       barColor: initPrefs.barColor,
       barRowHeight: initPrefs.barRowHeight,
@@ -800,6 +812,7 @@
       marqueeBox: document.getElementById('marqueeBox'),
       fileInfoWrap: document.getElementById('fileInfoWrap'),
       saveStatus: document.getElementById('saveStatus'),
+      resumeBanner: document.getElementById('resumeBanner'),
       openFileBtn: document.getElementById('openFileBtn'),
       audioFileInput: document.getElementById('audioFileInput'),
       exportBtn: document.getElementById('exportBtn'),
@@ -839,27 +852,15 @@
       customRowSecInput: document.getElementById('customRowSecInput')
     };
 
-    function updateMarquee() {
-      el.fileTitle.classList.remove('is-marquee');
-      el.fileTitle.style.removeProperty('--marquee-offset');
-      el.fileTitle.style.removeProperty('--marquee-duration');
-
-      requestAnimationFrame(() => {
-        const boxW = el.marqueeBox.clientWidth;
-        const textW = el.fileTitle.scrollWidth;
-        if (textW > boxW + 2 && boxW > 0) {
-          const offset = -(textW - boxW + 8);
-          const durationSec = Math.max(5, Math.min(20, Math.abs(offset) / 28 + 4));
-          el.fileTitle.style.setProperty('--marquee-offset', `${offset}px`);
-          el.fileTitle.style.setProperty('--marquee-duration', `${durationSec.toFixed(1)}s`);
-          el.fileTitle.classList.add('is-marquee');
-        }
-      });
-    }
-
-    function applyPrefsToUI(shouldRender = true) {
-      document.documentElement.style.setProperty('--track-played', state.barColor);
-      document.documentElement.style.setProperty('--bar-row-height', `${state.barRowHeight}px`);
+    function formatTime(sec) {
+      if (!isFinite(sec) || sec < 0) sec = 0;
+      const totalSec = Math.floor(sec);
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      if (h > 0) {
+        return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`; } return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`; }  function formatExact(sec) { return `${formatTime(sec)}.${String(Math.floor((sec \% 1) * 10))}`; }  // 依目前播放區高度與音訊條高度，自動計算滿版列數與每列秒數（不需上下捲動） function computeFitRowSeconds(duration) { if (!duration \vert{}\vert{} duration <= 0) return state.rowSeconds \vert{}\vert{} 30; const containerH = el.timelineContainer.clientHeight \vert{}\vert{} 560; const usableH = Math.max(120, containerH - 12); const rowH = Math.max(24, state.barRowHeight \vert{}\vert{} 34); const maxRows = Math.max(1, Math.floor(usableH / rowH)); return Math.max(1, duration / maxRows); }  function updateMarquee() { el.fileTitle.classList.remove('is-marquee'); el.fileTitle.style.removeProperty('--marquee-offset'); el.fileTitle.style.removeProperty('--marquee-duration');  requestAnimationFrame(() => { const boxW = el.marqueeBox.clientWidth; const textW = el.fileTitle.scrollWidth; if (textW > boxW + 2 && boxW > 0) { const offset = -(textW - boxW + 8); const durationSec = Math.max(5, Math.min(20, Math.abs(offset) / 28 + 4)); el.fileTitle.style.setProperty('--marquee-offset', `${offset}px`);
+          el.fileTitle.style.setProperty('--marquee-duration', `${durationSec.toFixed(1)}s`); el.fileTitle.classList.add('is-marquee'); } }); }  function applyPrefsToUI(shouldRender = true) { document.documentElement.style.setProperty('--track-played', state.barColor); document.documentElement.style.setProperty('--bar-row-height', `${state.barRowHeight}px`);
 
       el.colorValueLabel.textContent = state.barColor.toLowerCase();
       el.customColorInput.value = /^#[0-9a-fA-F]{6}$/.test(state.barColor) ? state.barColor : '#2b7fff';
@@ -867,17 +868,15 @@
         btn.classList.toggle('active', btn.dataset.color.toLowerCase() === state.barColor.toLowerCase());
       });
 
-      el.heightValueLabel.textContent = `${state.barRowHeight} px`;
-      el.barHeightSlider.value = String(state.barRowHeight);
-
-      el.rowSecValueLabel.textContent = `${state.rowSeconds} 秒 / 列`;
-      el.customRowSecInput.value = String(state.rowSeconds);
+      el.heightValueLabel.textContent = `${state.barRowHeight} px`; el.barHeightSlider.value = String(state.barRowHeight);  const displaySec = Number.isInteger(state.rowSeconds) ? state.rowSeconds : Number(state.rowSeconds.toFixed(1)); el.rowSecValueLabel.textContent = `${displaySec} 秒 / 列`;
+      el.customRowSecInput.value = String(Math.max(1, Math.round(state.rowSeconds)));
       el.splitPresets.forEach((pill) => {
-        pill.classList.toggle('active', Number(pill.dataset.sec) === state.rowSeconds);
+        pill.classList.toggle('active', Math.abs(Number(pill.dataset.sec) - state.rowSeconds) < 0.01);
       });
 
-      if (shouldRender) {
+      if (shouldRender && state.duration > 0) {
         renderTimeline();
+        syncPlayheadOnly();
       }
     }
 
@@ -912,16 +911,19 @@
 
     el.barHeightSlider.addEventListener('input', (e) => {
       state.barRowHeight = Number(e.target.value);
+      if (state.duration > 0) {
+        state.rowSeconds = computeFitRowSeconds(state.duration);
+      }
       savePrefs();
-      applyPrefsToUI(false);
+      applyPrefsToUI(true);
     });
 
     function updateRowSeconds(sec) {
-      const clamped = Math.max(10, Math.min(1200, Math.round(Number(sec) || 30)));
+      const clamped = Math.max(1, Math.min(3600, Number(sec) || 30));
       state.rowSeconds = clamped;
       savePrefs();
       applyPrefsToUI(true);
-      scrollToCurrentRowIfNeeded(true);
+      scrollToCurrentRowIfNeeded(false);
     }
 
     el.splitPresets.forEach((pill) => {
@@ -935,42 +937,33 @@
     el.resetSettingsBtn.addEventListener('click', () => {
       state.barColor = DEFAULT_PREFS.barColor;
       state.barRowHeight = DEFAULT_PREFS.barRowHeight;
-      state.rowSeconds = DEFAULT_PREFS.rowSeconds;
+      state.rowSeconds = state.duration > 0 ? computeFitRowSeconds(state.duration) : DEFAULT_PREFS.rowSeconds;
       savePrefs();
       applyPrefsToUI(true);
     });
 
     window.addEventListener('resize', updateMarquee);
 
-    function formatTime(sec) {
-      if (!isFinite(sec) || sec < 0) sec = 0;
-      const totalSec = Math.floor(sec);
-      const h = Math.floor(totalSec / 3600);
-      const m = Math.floor((totalSec % 3600) / 60);
-      const s = totalSec % 60;
-      if (h > 0) {
-        return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-      }
-      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    function buildFileKey(fileName, fileSize, duration) {
+      return `${STORAGE_PREFIX}${fileName}__${fileSize}__${Math.round(duration)}`;
     }
 
-    function formatExact(sec) {
-      return `${formatTime(sec)}.${String(Math.floor((sec % 1) * 10))}`;
-    }
-
-    function buildFileKey(file, duration) {
-      return `${STORAGE_PREFIX}${file.name}__${file.size}__${Math.round(duration)}`;
+    function getCurrentPos() {
+      if (audio.src) return Number((audio.currentTime || 0).toFixed(2));
+      return Number((state.savedTime || 0).toFixed(2));
     }
 
     function saveFileData() {
       if (!state.fileKey) return;
+      const pos = getCurrentPos();
+      state.savedTime = pos;
       const payload = {
         fileName: state.fileName,
         fileSize: state.fileSize,
         duration: state.duration,
         markers: state.markers,
         selectedIndex: state.selectedIndex,
-        lastTime: Number(audio.currentTime.toFixed(2)),
+        lastTime: pos,
         playbackRate: state.playbackRate,
         abLoopEnabled: state.abLoopEnabled,
         abStart: state.abStart,
@@ -979,6 +972,19 @@
       };
       try {
         localStorage.setItem(state.fileKey, JSON.stringify(payload));
+        localStorage.setItem(LAST_SESSION_KEY, JSON.stringify({
+          fileKey: state.fileKey,
+          fileName: state.fileName,
+          fileSize: state.fileSize,
+          duration: state.duration,
+          lastTime: pos,
+          playbackRate: state.playbackRate,
+          markers: state.markers,
+          selectedIndex: state.selectedIndex,
+          abLoopEnabled: state.abLoopEnabled,
+          abStart: state.abStart,
+          abEnd: state.abEnd
+        }));
         el.saveStatus.style.display = 'inline-block';
       } catch (err) {
         console.warn('無法寫入 localStorage:', err);
@@ -990,7 +996,7 @@
         const raw = localStorage.getItem(key);
         if (!raw) return null;
         return JSON.parse(raw);
-      } catch (err) {
+      } catch {
         return null;
       }
     }
@@ -1026,18 +1032,15 @@
       }
     }
 
-    // 即時更新各列進度條與黃色播放游標，不重建整個列表以免干擾手指上下滑動
     function syncPlayheadOnly() {
       if (!state.duration || state.duration <= 0) return;
       const rowSec = state.rowSeconds;
-      const totalRows = Math.ceil(state.duration / rowSec);
-      const currentT = audio.currentTime || 0;
+      const totalRows = Math.max(1, Math.ceil(state.duration / rowSec));
+      const currentT = audio.src ? (audio.currentTime || 0) : (state.savedTime || 0);
       const currentRowIdx = Math.min(totalRows - 1, Math.max(0, Math.floor(currentT / rowSec)));
 
       if (currentRowIdx !== state.activeRowIndex) {
-        const prevRow = el.timelineContainer.querySelector(`.bar-row[data-row-index="${state.activeRowIndex}"]`);
-        if (prevRow) prevRow.classList.remove('current-row');
-        const nextRow = el.timelineContainer.querySelector(`.bar-row[data-row-index="${currentRowIdx}"]`);
+        const prevRow = el.timelineContainer.querySelector(`.bar-row[data-row-index="${state.activeRowIndex}"]`); if (prevRow) prevRow.classList.remove('current-row'); const nextRow = el.timelineContainer.querySelector(`.bar-row[data-row-index="${currentRowIdx}"]`);
         if (nextRow) nextRow.classList.add('current-row');
         state.activeRowIndex = currentRowIdx;
       }
@@ -1059,20 +1062,7 @@
             playedEl.className = 'bar-played';
             track.prepend(playedEl);
           }
-          playedEl.style.width = `${(playedRatio * 100).toFixed(3)}%`;
-        } else if (playedEl) {
-          playedEl.remove();
-        }
-
-        let thumb = track.querySelector('.playhead-thumb');
-        if (currentT >= rowStart && currentT <= rowEnd) {
-          const headPct = Math.min(100, Math.max(0, ((currentT - rowStart) / span) * 100));
-          if (!thumb) {
-            thumb = document.createElement('div');
-            thumb.className = 'playhead-thumb';
-            track.appendChild(thumb);
-          }
-          thumb.style.left = `${headPct.toFixed(3)}%`;
+          playedEl.style.width = `${(playedRatio * 100).toFixed(3)}\%`; } else if (playedEl) { playedEl.remove(); }  let thumb = track.querySelector('.playhead-thumb'); if (currentT >= rowStart && currentT <= rowEnd) { const headPct = Math.min(100, Math.max(0, ((currentT - rowStart) / span) * 100)); if (!thumb) { thumb = document.createElement('div'); thumb.className = 'playhead-thumb'; track.appendChild(thumb); } thumb.style.left = `${headPct.toFixed(3)}%`;
         } else if (thumb) {
           thumb.remove();
         }
@@ -1090,8 +1080,8 @@
 
       const prevScrollTop = el.timelineContainer.scrollTop;
       const rowSec = state.rowSeconds;
-      const totalRows = Math.ceil(state.duration / rowSec);
-      const currentT = audio.currentTime || 0;
+      const totalRows = Math.max(1, Math.ceil(state.duration / rowSec));
+      const currentT = audio.src ? (audio.currentTime || 0) : (state.savedTime || 0);
       const currentRowIdx = Math.min(totalRows - 1, Math.max(0, Math.floor(currentT / rowSec)));
       state.activeRowIndex = currentRowIdx;
 
@@ -1120,30 +1110,8 @@
           const playedRatio = Math.min(1, (currentT - rowStart) / span);
           const playedEl = document.createElement('div');
           playedEl.className = 'bar-played';
-          playedEl.style.width = `${(playedRatio * 100).toFixed(3)}%`;
-          track.appendChild(playedEl);
-        }
-
-        if (state.abLoopEnabled && state.abStart !== null && state.abEnd !== null) {
-          const bandStart = Math.max(rowStart, state.abStart);
-          const bandEnd = Math.min(rowEnd, state.abEnd);
-          if (bandEnd > bandStart) {
-            const leftPct = ((bandStart - rowStart) / span) * 100;
-            const widthPct = ((bandEnd - bandStart) / span) * 100;
-            const bandEl = document.createElement('div');
-            bandEl.className = 'bar-loop-band';
-            bandEl.style.left = `${leftPct.toFixed(3)}%`;
-            bandEl.style.width = `${widthPct.toFixed(3)}%`;
-            track.appendChild(bandEl);
-          }
-        }
-
-        state.markers.forEach((mTime, idx) => {
-          if (mTime >= rowStart && mTime <= rowEnd) {
-            const pct = ((mTime - rowStart) / span) * 100;
-            const pin = document.createElement('div');
-            pin.className = 'marker-pin' + (idx === state.selectedIndex ? ' selected' : '');
-            pin.style.left = `${pct.toFixed(3)}%`;
+          playedEl.style.width = `${(playedRatio * 100).toFixed(3)}\%`; track.appendChild(playedEl); }  if (state.abLoopEnabled && state.abStart !== null && state.abEnd !== null) { const bandStart = Math.max(rowStart, state.abStart); const bandEnd = Math.min(rowEnd, state.abEnd); if (bandEnd > bandStart) { const leftPct = ((bandStart - rowStart) / span) * 100; const widthPct = ((bandEnd - bandStart) / span) * 100; const bandEl = document.createElement('div'); bandEl.className = 'bar-loop-band'; bandEl.style.left = `${leftPct.toFixed(3)}%`;
+            bandEl.style.width = `${widthPct.toFixed(3)}\%`; track.appendChild(bandEl); } }  state.markers.forEach((mTime, idx) => { if (mTime >= rowStart && mTime <= rowEnd) { const pct = ((mTime - rowStart) / span) * 100; const pin = document.createElement('div'); pin.className = 'marker-pin' + (idx === state.selectedIndex ? ' selected' : ''); pin.style.left = `${pct.toFixed(3)}%`;
             pin.title = `分段 #${idx + 1} (${formatExact(mTime)}) — 點擊跳轉，拖曳可移動分段點`;
 
             const tri = document.createElement('div');
@@ -1177,7 +1145,7 @@
                 pin.removeEventListener('pointerup', onUp);
                 pin.removeEventListener('pointercancel', onUp);
                 if (!moved) {
-                  audio.currentTime = state.markers[state.selectedIndex];
+                  setPosition(state.markers[state.selectedIndex]);
                   updateProgressVisuals();
                 }
                 if (state.abLoopEnabled) {
@@ -1201,64 +1169,7 @@
           const headPct = Math.min(100, Math.max(0, ((currentT - rowStart) / span) * 100));
           const thumb = document.createElement('div');
           thumb.className = 'playhead-thumb';
-          thumb.style.left = `${headPct.toFixed(3)}%`;
-          track.appendChild(thumb);
-        }
-
-        trackWrap.addEventListener('click', (ev) => {
-          if (ev.target.closest('.marker-pin')) return;
-          const rect = track.getBoundingClientRect();
-          const ratio = Math.min(1, Math.max(0, (ev.clientX - rect.left) / Math.max(1, rect.width)));
-          const targetSec = rowStart + ratio * span;
-          audio.currentTime = targetSec;
-          updateProgressVisuals();
-          syncPlayheadOnly();
-        });
-
-        trackWrap.appendChild(track);
-        rowDiv.appendChild(timeLabel);
-        rowDiv.appendChild(trackWrap);
-        frag.appendChild(rowDiv);
-      }
-
-      el.timelineContainer.innerHTML = '';
-      el.timelineContainer.appendChild(frag);
-      el.timelineContainer.scrollTop = prevScrollTop;
-      updateMarkerStatusUI();
-    }
-
-    function updateProgressVisuals() {
-      const cur = audio.currentTime || 0;
-      const dur = state.duration || 0;
-      el.timeReadout.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
-      el.playPauseBtn.textContent = audio.paused ? '▶' : '❚❚';
-    }
-
-    function updateMarkerStatusUI() {
-      el.markerCount.textContent = String(state.markers.length);
-      if (state.selectedIndex >= 0 && state.selectedIndex < state.markers.length) {
-        const t = state.markers[state.selectedIndex];
-        el.selectedMarkerInfo.textContent = `#${state.selectedIndex + 1} (${formatExact(t)})`;
-      } else {
-        el.selectedMarkerInfo.textContent = '無';
-      }
-
-      if (state.abLoopEnabled && state.abStart !== null && state.abEnd !== null) {
-        el.abLoopInfo.textContent = `A-B 循環：${formatTime(state.abStart)} ～ ${formatTime(state.abEnd)}`;
-        el.abLoopBtn.classList.add('active-mode');
-      } else {
-        el.abLoopInfo.textContent = 'A-B 區間：未設定';
-        el.abLoopBtn.classList.remove('active-mode');
-      }
-    }
-
-    function scrollToCurrentRowIfNeeded(forceCenter = false) {
-      if (!state.duration) return;
-      const rowIdx = Math.min(
-        Math.ceil(state.duration / state.rowSeconds) - 1,
-        Math.max(0, Math.floor((audio.currentTime || 0) / state.rowSeconds))
-      );
-      const targetRow = el.timelineContainer.querySelector(`.bar-row[data-row-index="${rowIdx}"]`);
+          thumb.style.left = `${headPct.toFixed(3)}\%`; track.appendChild(thumb); }  trackWrap.addEventListener('click', (ev) => { if (ev.target.closest('.marker-pin')) return; const rect = track.getBoundingClientRect(); const ratio = Math.min(1, Math.max(0, (ev.clientX - rect.left) / Math.max(1, rect.width))); const targetSec = rowStart + ratio * span; setPosition(targetSec); updateProgressVisuals(); syncPlayheadOnly(); });  trackWrap.appendChild(track); rowDiv.appendChild(timeLabel); rowDiv.appendChild(trackWrap); frag.appendChild(rowDiv); }  el.timelineContainer.innerHTML = ''; el.timelineContainer.appendChild(frag); el.timelineContainer.scrollTop = prevScrollTop; updateMarkerStatusUI(); }  function setPosition(sec) { const clamped = Math.max(0, Math.min(state.duration \vert{}\vert{} sec, sec)); state.savedTime = clamped; if (audio.src) { audio.currentTime = clamped; } }  function updateProgressVisuals() { const cur = audio.src ? (audio.currentTime \vert{}\vert{} 0) : (state.savedTime \vert{}\vert{} 0); const dur = state.duration \vert{}\vert{} 0; el.timeReadout.textContent = `${formatTime(cur)} / ${formatTime(dur)}`; el.playPauseBtn.textContent = audio.paused ? '▶' : '❚❚'; }  function updateMarkerStatusUI() { el.markerCount.textContent = String(state.markers.length); if (state.selectedIndex >= 0 && state.selectedIndex < state.markers.length) { const t = state.markers[state.selectedIndex]; el.selectedMarkerInfo.textContent = `#${state.selectedIndex + 1} (${formatExact(t)})`; } else { el.selectedMarkerInfo.textContent = '無'; }  if (state.abLoopEnabled && state.abStart !== null && state.abEnd !== null) { el.abLoopInfo.textContent = `A-B 循環：${formatTime(state.abStart)} ～ ${formatTime(state.abEnd)}`; el.abLoopBtn.classList.add('active-mode'); } else { el.abLoopInfo.textContent = 'A-B 區間：未設定'; el.abLoopBtn.classList.remove('active-mode'); } }  function scrollToCurrentRowIfNeeded(forceCenter = false) { if (!state.duration) return; const currentT = audio.src ? (audio.currentTime \vert{}\vert{} 0) : (state.savedTime \vert{}\vert{} 0); const rowIdx = Math.min( Math.max(1, Math.ceil(state.duration / state.rowSeconds)) - 1, Math.max(0, Math.floor(currentT / state.rowSeconds)) ); const targetRow = el.timelineContainer.querySelector(`.bar-row[data-row-index="${rowIdx}"]`);
       if (targetRow) {
         const cRect = el.timelineContainer.getBoundingClientRect();
         const rRect = targetRow.getBoundingClientRect();
@@ -1305,7 +1216,8 @@
           alert('無法讀取此檔案的音訊長度，請確認是否為可播放的音訊檔。');
           return;
         }
-        state.fileKey = buildFileKey(file, state.duration);
+        state.fileKey = buildFileKey(file.name, file.size, state.duration);
+        state.rowSeconds = computeFitRowSeconds(state.duration);
 
         const saved = loadFileData(state.fileKey);
         if (saved && Array.isArray(saved.markers)) {
@@ -1318,9 +1230,11 @@
           audio.playbackRate = state.playbackRate;
           el.speedSlider.value = String(state.playbackRate);
           syncSpeedPills(state.playbackRate);
-          if (typeof saved.lastTime === 'number' && saved.lastTime > 0 && saved.lastTime < state.duration) {
-            audio.currentTime = saved.lastTime;
-          }
+          const resumePos = typeof saved.lastTime === 'number' && saved.lastTime > 0 && saved.lastTime < state.duration
+            ? saved.lastTime
+            : 0;
+          state.savedTime = resumePos;
+          audio.currentTime = resumePos;
           el.saveStatus.style.display = 'inline-block';
         } else {
           state.markers = [];
@@ -1328,13 +1242,18 @@
           state.abLoopEnabled = false;
           state.abStart = null;
           state.abEnd = null;
+          state.savedTime = 0;
+          audio.currentTime = 0;
           el.saveStatus.style.display = 'none';
         }
 
+        // 保持暫停狀態，等使用者按 ▶ 再開始播放
+        audio.pause();
         sortMarkersAndKeepSelection();
+        applyPrefsToUI(false);
         renderTimeline();
         updateProgressVisuals();
-        scrollToCurrentRowIfNeeded(true);
+        saveFileData();
       };
     }
 
@@ -1369,7 +1288,10 @@
     });
 
     el.playPauseBtn.addEventListener('click', () => {
-      if (!audio.src) return;
+      if (!audio.src) {
+        alert('請先點擊右上角「Open 音檔」選取音訊檔案。');
+        return;
+      }
       if (audio.paused) {
         audio.play().catch(() => {});
       } else {
@@ -1388,28 +1310,43 @@
       saveFileData();
     });
 
+    let lastSaveTick = 0;
     audio.addEventListener('timeupdate', () => {
       if (state.abLoopEnabled && state.abStart !== null && state.abEnd !== null) {
         if (audio.currentTime >= state.abEnd - 0.03) {
           audio.currentTime = state.abStart;
         }
       }
+      state.savedTime = audio.currentTime || 0;
       updateProgressVisuals();
       syncPlayheadOnly();
+
+      const now = performance.now();
+      if (now - lastSaveTick > 2000) {
+        lastSaveTick = now;
+        saveFileData();
+      }
+    });
+
+    window.addEventListener('pagehide', saveFileData);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) saveFileData();
     });
 
     el.rewind3Btn.addEventListener('click', () => {
       if (!audio.src) return;
-      audio.currentTime = Math.max(0, audio.currentTime - 3);
+      setPosition((audio.currentTime || 0) - 3);
       updateProgressVisuals();
       syncPlayheadOnly();
+      saveFileData();
     });
 
     el.forward3Btn.addEventListener('click', () => {
       if (!audio.src) return;
-      audio.currentTime = Math.min(state.duration || 0, audio.currentTime + 3);
+      setPosition((audio.currentTime || 0) + 3);
       updateProgressVisuals();
       syncPlayheadOnly();
+      saveFileData();
     });
 
     el.addMarkerBtn.addEventListener('click', () => {
@@ -1423,7 +1360,7 @@
     });
 
     el.prevMarkerBtn.addEventListener('click', () => {
-      if (!state.markers.length) return;
+      if (!state.markers.length || !audio.src) return;
       const cur = audio.currentTime;
       let targetIdx = -1;
       for (let i = state.markers.length - 1; i >= 0; i--) {
@@ -1436,16 +1373,15 @@
         targetIdx = state.selectedIndex > 0 ? state.selectedIndex - 1 : state.markers.length - 1;
       }
       state.selectedIndex = targetIdx;
-      audio.currentTime = state.markers[targetIdx];
+      setPosition(state.markers[targetIdx]);
       if (state.abLoopEnabled) refreshAbFromSelected();
       saveFileData();
       renderTimeline();
       updateProgressVisuals();
-      scrollToCurrentRowIfNeeded(false);
     });
 
     el.nextMarkerBtn.addEventListener('click', () => {
-      if (!state.markers.length) return;
+      if (!state.markers.length || !audio.src) return;
       const cur = audio.currentTime;
       let targetIdx = -1;
       for (let i = 0; i < state.markers.length; i++) {
@@ -1458,21 +1394,20 @@
         targetIdx = state.selectedIndex < state.markers.length - 1 ? state.selectedIndex + 1 : 0;
       }
       state.selectedIndex = targetIdx;
-      audio.currentTime = state.markers[targetIdx];
+      setPosition(state.markers[targetIdx]);
       if (state.abLoopEnabled) refreshAbFromSelected();
       saveFileData();
       renderTimeline();
       updateProgressVisuals();
-      scrollToCurrentRowIfNeeded(false);
     });
 
     el.nudgeMarkerBtn.addEventListener('click', (ev) => {
-      if (state.selectedIndex < 0 || !state.markers.length) return;
+      if (state.selectedIndex < 0 || !state.markers.length || !audio.src) return;
       const step = ev.shiftKey ? -0.2 : 0.2 * state.nudgeDirection;
       const updated = Math.max(0, Math.min(state.duration, state.markers[state.selectedIndex] + step));
       state.markers[state.selectedIndex] = Number(updated.toFixed(2));
       sortMarkersAndKeepSelection(state.markers[state.selectedIndex]);
-      audio.currentTime = state.markers[state.selectedIndex];
+      setPosition(state.markers[state.selectedIndex]);
       if (state.abLoopEnabled) refreshAbFromSelected();
       saveFileData();
       renderTimeline();
@@ -1497,8 +1432,8 @@
         }
         state.abLoopEnabled = true;
         refreshAbFromSelected();
-        if (state.abStart !== null) {
-          audio.currentTime = state.abStart;
+        if (state.abStart !== null && audio.src) {
+          setPosition(state.abStart);
         }
       } else {
         state.abLoopEnabled = false;
@@ -1519,7 +1454,7 @@
           break;
         }
       }
-      audio.currentTime = segStart;
+      setPosition(segStart);
       audio.play().catch(() => {});
       saveFileData();
       renderTimeline();
@@ -1562,25 +1497,7 @@
       const blob = new Blob([dataStr], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `${state.fileName || 'markers'}.markers.json`;
-      a.click();
-    });
-
-    el.importJsonBtn.addEventListener('click', () => el.jsonFileInput.click());
-
-    el.jsonFileInput.addEventListener('change', (e) => {
-      const f = e.target.files && e.target.files[0];
-      if (!f) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          if (Array.isArray(parsed.markers)) {
-            state.markers = parsed.markers;
-            sortMarkersAndKeepSelection(0);
-            saveFileData();
-            renderTimeline();
-            alert(`已匯入 ${state.markers.length} 個分段點。`);
+      a.download = `${state.fileName \vert{}\vert{} 'markers'}.markers.json`; a.click(); });  el.importJsonBtn.addEventListener('click', () => el.jsonFileInput.click());  el.jsonFileInput.addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; if (!f) return; const reader = new FileReader(); reader.onload = () => { try { const parsed = JSON.parse(reader.result); if (Array.isArray(parsed.markers)) { state.markers = parsed.markers; sortMarkersAndKeepSelection(0); saveFileData(); renderTimeline(); alert(`已匯入 ${state.markers.length} 個分段點。`);
           }
         } catch {
           alert('JSON 格式無效。');
@@ -1590,7 +1507,51 @@
       e.target.value = '';
     });
 
+    // 重開 App 時還原上次紀錄（停在暫停狀態）
+    function restoreLastSessionOnStartup() {
+      try {
+        const raw = localStorage.getItem(LAST_SESSION_KEY);
+        if (!raw) return;
+        const last = JSON.parse(raw);
+        if (!last || !last.fileName || !last.duration) return;
+
+        const key = last.fileKey || buildFileKey(last.fileName, last.fileSize || 0, last.duration);
+        const latest = loadFileData(key) || last;
+
+        state.fileKey = key;
+        state.fileName = latest.fileName || last.fileName;
+        state.fileSize = latest.fileSize || last.fileSize || 0;
+        state.duration = latest.duration || last.duration;
+        state.savedTime = typeof latest.lastTime === 'number' ? latest.lastTime : (last.lastTime || 0);
+        state.markers = Array.isArray(latest.markers) ? latest.markers : (last.markers || []);
+        state.selectedIndex = typeof latest.selectedIndex === 'number' ? latest.selectedIndex : (state.markers.length ? 0 : -1);
+        state.abLoopEnabled = Boolean(latest.abLoopEnabled);
+        state.abStart = latest.abStart ?? null;
+        state.abEnd = latest.abEnd ?? null;
+        state.playbackRate = latest.playbackRate || 1.0;
+
+        el.fileTitle.textContent = state.fileName;
+        el.fileInfoWrap.title = state.fileName;
+        updateMarquee();
+
+        el.speedSlider.value = String(state.playbackRate);
+        syncSpeedPills(state.playbackRate);
+        el.saveStatus.style.display = state.markers.length > 0 ? 'inline-block' : 'none';
+
+        el.resumeBanner.style.display = 'block';
+        el.resumeBanner.innerHTML =
+          `上次停在 <strong>${formatTime(state.savedTime)}</strong>（已暫停）。<br />請點右上角「Open 音檔」選取 <strong>${state.fileName}</strong>，再按 <strong>▶</strong> 即可從該位置接續播放。`;
+
+        sortMarkersAndKeepSelection();
+        updateProgressVisuals();
+        updateMarkerStatusUI();
+      } catch (err) {
+        console.warn('還原上次狀態失敗:', err);
+      }
+    }
+
     applyPrefsToUI(false);
+    restoreLastSessionOnStartup();
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
