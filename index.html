@@ -18,6 +18,7 @@
       --bg-bar-active: #1c2433;
       --track-bg: #343946;
       --track-played: #2b7fff;
+      --bar-row-height: 34px;
       --loop-band: rgba(255, 204, 0, 0.22);
       --marker-yellow: #ffd400;
       --marker-selected: #ff7b00;
@@ -49,32 +50,61 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 10px 12px;
+      gap: 6px;
+      padding: 8px 10px;
       background: var(--bg-panel);
       border-bottom: 1px solid var(--border-subtle);
       flex-shrink: 0;
+      min-width: 0;
     }
 
     .file-info {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       min-width: 0;
-      flex: 1;
+      flex: 1 1 auto;
+    }
+
+    /* 跑馬燈容器與文字 */
+    .marquee-box {
+      position: relative;
+      overflow: hidden;
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 22px;
+      display: flex;
+      align-items: center;
     }
 
     .file-title {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 600;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      display: inline-block;
+      will-change: transform;
+    }
+
+    .file-title.is-marquee {
+      animation: fileMarquee var(--marquee-duration, 10s) linear infinite alternate;
+    }
+
+    .marquee-box:hover .file-title.is-marquee {
+      animation-play-state: paused;
+    }
+
+    @keyframes fileMarquee {
+      0%, 15% {
+        transform: translateX(0);
+      }
+      85%, 100% {
+        transform: translateX(var(--marquee-offset, 0px));
+      }
     }
 
     .save-badge {
-      font-size: 11px;
-      padding: 2px 7px;
+      font-size: 10px;
+      padding: 2px 6px;
       border-radius: 999px;
       background: rgba(34, 197, 94, 0.15);
       color: #4ade80;
@@ -86,10 +116,8 @@
     .top-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
-      flex-wrap: wrap;
-      justify-content: flex-end;
     }
 
     .btn {
@@ -106,6 +134,15 @@
       justify-content: center;
       gap: 4px;
       transition: background 0.12s, transform 0.08s, border-color 0.12s;
+      white-space: nowrap;
+    }
+
+    .btn-icon {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      font-size: 15px;
+      border-radius: 8px;
     }
 
     .btn:active {
@@ -117,6 +154,9 @@
       background: #2563eb;
       border-color: #3b82f6;
       color: #fff;
+      height: 34px;
+      padding: 0 11px;
+      font-size: 13px;
     }
 
     .btn-yellow {
@@ -199,7 +239,7 @@
     .bar-row {
       display: flex;
       align-items: center;
-      height: 34px;
+      height: var(--bar-row-height, 34px);
       padding: 0 4px;
       border-radius: 6px;
       position: relative;
@@ -235,7 +275,7 @@
 
     .bar-track {
       width: 100%;
-      height: 4px;
+      height: clamp(4px, calc(var(--bar-row-height, 34px) * 0.14), 12px);
       background: var(--track-bg);
       border-radius: 999px;
       position: relative;
@@ -243,7 +283,7 @@
     }
 
     .bar-row.current-row .bar-track {
-      height: 5px;
+      height: clamp(5px, calc(var(--bar-row-height, 34px) * 0.17), 14px);
     }
 
     .bar-played {
@@ -305,7 +345,7 @@
       top: 50%;
       transform: translate(-50%, -50%);
       width: 10px;
-      height: 16px;
+      height: clamp(14px, calc(var(--bar-row-height, 34px) * 0.48), 26px);
       border-radius: 3px;
       background: var(--marker-yellow);
       box-shadow: 0 0 6px rgba(255, 212, 0, 0.75);
@@ -393,6 +433,166 @@
       padding: 4px;
     }
 
+    /* 側邊欄控制台 */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 30;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .settings-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(320px, 88vw);
+      background: var(--bg-panel);
+      border-left: 1px solid var(--border-subtle);
+      z-index: 31;
+      transform: translateX(100%);
+      transition: transform 0.22s ease;
+      display: flex;
+      flex-direction: column;
+      box-shadow: -8px 0 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .settings-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .setting-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .setting-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .setting-value {
+      color: var(--marker-yellow);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+    }
+
+    .color-swatches {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .swatch-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .swatch-btn.active {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25);
+    }
+
+    .custom-color-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .custom-color-row input[type="color"] {
+      width: 34px;
+      height: 26px;
+      border: 1px solid #32394a;
+      border-radius: 6px;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .split-presets {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .split-pill {
+      padding: 6px 4px;
+      font-size: 12px;
+      border-radius: 6px;
+      background: #222733;
+      border: 1px solid #32394a;
+      color: var(--text-sub);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .split-pill.active {
+      background: #2563eb;
+      border-color: #60a5fa;
+      color: #fff;
+    }
+
+    .num-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .num-input-row input[type="number"] {
+      flex: 1;
+      background: #12151b;
+      color: var(--text-main);
+      border: 1px solid #32394a;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 13px;
+    }
+
+    .drawer-footer {
+      padding: 12px 14px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      gap: 8px;
+    }
+
     input[type="file"] {
       display: none;
     }
@@ -400,17 +600,18 @@
 </head>
 <body>
   <header class="top-bar">
-    <div class="file-info">
-      <div class="file-title" id="fileTitle">尚未載入音檔</div>
-      <span class="save-badge" id="saveStatus" style="display:none;">已自動儲存分段</span>
+    <div class="file-info" id="fileInfoWrap" title="">
+      <div class="marquee-box" id="marqueeBox">
+        <div class="file-title" id="fileTitle">尚未載入音檔</div>
+      </div>
+      <span class="save-badge" id="saveStatus" style="display:none;">已存分段</span>
     </div>
     <div class="top-actions">
-      <button class="btn" id="exportBtn" title="匯出目前音檔分段 JSON">匯出</button>
-      <button class="btn" id="importJsonBtn" title="匯入分段 JSON">匯入</button>
-      <button class="btn" id="openAllFilesBtn" title="不限副檔名選取檔案（若檔案反灰可改用此鈕）">全部檔案</button>
+      <button class="btn btn-icon" id="exportBtn" title="匯出目前音檔分段 JSON" aria-label="匯出分段">⬇</button>
+      <button class="btn btn-icon" id="importJsonBtn" title="匯入分段 JSON" aria-label="匯入分段">⬆</button>
       <button class="btn btn-primary" id="openFileBtn">Open 音檔</button>
+      <button class="btn btn-icon" id="openSettingsBtn" title="音訊條與分列設定" aria-label="設定">⚙</button>
       <input type="file" id="audioFileInput" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.mp4,.3gp,.caf,.aiff,.flac,.opus" />
-      <input type="file" id="allFileInput" />
       <input type="file" id="jsonFileInput" accept="application/json" />
     </div>
   </header>
@@ -428,7 +629,7 @@
       <div style="font-size: 36px;">▼</div>
       <div style="font-size: 16px; font-weight: 600; color: #e2e8f0;">點擊右上角「Open 音檔」或拖曳音檔進來</div>
       <div class="drop-hint-box">
-        • 若特定檔案在選檔視窗反灰，請改按右上角<strong>「全部檔案」</strong>。<br />
+        • 支援 MP3、M4A、WAV、OGG 等常見音訊檔案。<br />
         • 電腦端也可直接把音檔<strong>拖曳</strong>到此區域載入。<br />
         • 黃色三角分段點會隨個別音檔自動儲存，下次開啟同檔名與大小的音檔會直接顯示。
       </div>
@@ -464,6 +665,63 @@
     </div>
   </footer>
 
+  <!-- 側邊欄控制台 -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="settings-drawer" id="settingsDrawer" aria-label="控制台">
+    <div class="drawer-header">
+      <span>音訊條控制台</span>
+      <button class="btn btn-icon" id="closeSettingsBtn" aria-label="關閉控制台">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="setting-group">
+        <div class="setting-label-row">
+          <span>音訊條顏色</span>
+          <span class="setting-value" id="colorValueLabel">#2b7fff</span>
+        </div>
+        <div class="color-swatches" id="colorSwatches">
+          <button class="swatch-btn active" data-color="#2b7fff" style="background:#2b7fff;" title="預設藍"></button>
+          <button class="swatch-btn" data-color="#22c55e" style="background:#22c55e;" title="翠綠"></button>
+          <button class="swatch-btn" data-color="#f59e0b" style="background:#f59e0b;" title="琥珀橘"></button>
+          <button class="swatch-btn" data-color="#ec4899" style="background:#ec4899;" title="桃粉"></button>
+          <button class="swatch-btn" data-color="#a855f7" style="background:#a855f7;" title="紫羅蘭"></button>
+        </div>
+        <div class="custom-color-row">
+          <input type="color" id="customColorInput" value="#2b7fff" title="自訂顏色" />
+          <span>自訂色票</span>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label-row">
+          <span>音訊條高度（PX）</span>
+          <span class="setting-value" id="heightValueLabel">34 px</span>
+        </div>
+        <input type="range" id="barHeightSlider" min="24" max="64" step="2" value="34" />
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label-row">
+          <span>每列分列秒數</span>
+          <span class="setting-value" id="rowSecValueLabel">30 秒 / 列</span>
+        </div>
+        <div class="split-presets" id="splitPresets">
+          <button class="split-pill active" data-sec="30">30s</button>
+          <button class="split-pill" data-sec="60">60s</button>
+          <button class="split-pill" data-sec="120">120s</button>
+          <button class="split-pill" data-sec="180">180s</button>
+        </div>
+        <div class="num-input-row">
+          <input type="number" id="customRowSecInput" min="10" max="1200" step="5" value="30" />
+          <span style="font-size:12px;color:var(--text-sub);">秒/列</span>
+        </div>
+      </div>
+    </div>
+    <div class="drawer-footer">
+      <button class="btn" id="resetSettingsBtn" style="flex:1;">還原預設</button>
+      <button class="btn btn-primary" id="doneSettingsBtn" style="flex:1;">完成</button>
+    </div>
+  </aside>
+
   <audio id="audioEl" preload="metadata"></audio>
 
   <script>
@@ -473,13 +731,55 @@
     audio.mozPreservesPitch = true;
 
     const STORAGE_PREFIX = 'audipo_bar_markers_v1::';
+    const PREF_STORAGE_KEY = 'audipo_bar_ui_prefs_v1';
+
+    const DEFAULT_PREFS = {
+      barColor: '#2b7fff',
+      barRowHeight: 34,
+      rowSeconds: 30
+    };
+
+    function loadPrefs() {
+      try {
+        const raw = localStorage.getItem(PREF_STORAGE_KEY);
+        if (!raw) return { ...DEFAULT_PREFS };
+        const parsed = JSON.parse(raw);
+        return {
+          barColor: typeof parsed.barColor === 'string' ? parsed.barColor : DEFAULT_PREFS.barColor,
+          barRowHeight: Number(parsed.barRowHeight) >= 24 && Number(parsed.barRowHeight) <= 64
+            ? Number(parsed.barRowHeight)
+            : DEFAULT_PREFS.barRowHeight,
+          rowSeconds: Number(parsed.rowSeconds) >= 10 && Number(parsed.rowSeconds) <= 1200
+            ? Number(parsed.rowSeconds)
+            : DEFAULT_PREFS.rowSeconds
+        };
+      } catch {
+        return { ...DEFAULT_PREFS };
+      }
+    }
+
+    function savePrefs() {
+      try {
+        localStorage.setItem(PREF_STORAGE_KEY, JSON.stringify({
+          barColor: state.barColor,
+          barRowHeight: state.barRowHeight,
+          rowSeconds: state.rowSeconds
+        }));
+      } catch (err) {
+        console.warn('無法儲存外觀設定:', err);
+      }
+    }
+
+    const initPrefs = loadPrefs();
 
     let state = {
       fileKey: null,
       fileName: '',
       fileSize: 0,
       duration: 0,
-      rowSeconds: 120,
+      rowSeconds: initPrefs.rowSeconds,
+      barColor: initPrefs.barColor,
+      barRowHeight: initPrefs.barRowHeight,
       markers: [],
       selectedIndex: -1,
       abLoopEnabled: false,
@@ -491,11 +791,11 @@
 
     const el = {
       fileTitle: document.getElementById('fileTitle'),
+      marqueeBox: document.getElementById('marqueeBox'),
+      fileInfoWrap: document.getElementById('fileInfoWrap'),
       saveStatus: document.getElementById('saveStatus'),
       openFileBtn: document.getElementById('openFileBtn'),
-      openAllFilesBtn: document.getElementById('openAllFilesBtn'),
       audioFileInput: document.getElementById('audioFileInput'),
-      allFileInput: document.getElementById('allFileInput'),
       exportBtn: document.getElementById('exportBtn'),
       importJsonBtn: document.getElementById('importJsonBtn'),
       jsonFileInput: document.getElementById('jsonFileInput'),
@@ -516,8 +816,125 @@
       abLoopBtn: document.getElementById('abLoopBtn'),
       replaySegBtn: document.getElementById('replaySegBtn'),
       speedSlider: document.getElementById('speedSlider'),
-      speedPills: Array.from(document.querySelectorAll('.speed-pill'))
+      speedPills: Array.from(document.querySelectorAll('.speed-pill')),
+      openSettingsBtn: document.getElementById('openSettingsBtn'),
+      closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+      doneSettingsBtn: document.getElementById('doneSettingsBtn'),
+      resetSettingsBtn: document.getElementById('resetSettingsBtn'),
+      settingsDrawer: document.getElementById('settingsDrawer'),
+      drawerBackdrop: document.getElementById('drawerBackdrop'),
+      colorValueLabel: document.getElementById('colorValueLabel'),
+      colorSwatches: Array.from(document.querySelectorAll('.swatch-btn')),
+      customColorInput: document.getElementById('customColorInput'),
+      heightValueLabel: document.getElementById('heightValueLabel'),
+      barHeightSlider: document.getElementById('barHeightSlider'),
+      rowSecValueLabel: document.getElementById('rowSecValueLabel'),
+      splitPresets: Array.from(document.querySelectorAll('.split-pill')),
+      customRowSecInput: document.getElementById('customRowSecInput')
     };
+
+    function updateMarquee() {
+      el.fileTitle.classList.remove('is-marquee');
+      el.fileTitle.style.removeProperty('--marquee-offset');
+      el.fileTitle.style.removeProperty('--marquee-duration');
+
+      requestAnimationFrame(() => {
+        const boxW = el.marqueeBox.clientWidth;
+        const textW = el.fileTitle.scrollWidth;
+        if (textW > boxW + 2 && boxW > 0) {
+          const offset = -(textW - boxW + 8);
+          const durationSec = Math.max(5, Math.min(20, Math.abs(offset) / 28 + 4));
+          el.fileTitle.style.setProperty('--marquee-offset', `${offset}px`);
+          el.fileTitle.style.setProperty('--marquee-duration', `${durationSec.toFixed(1)}s`);
+          el.fileTitle.classList.add('is-marquee');
+        }
+      });
+    }
+
+    function applyPrefsToUI(shouldRender = true) {
+      document.documentElement.style.setProperty('--track-played', state.barColor);
+      document.documentElement.style.setProperty('--bar-row-height', `${state.barRowHeight}px`);
+
+      el.colorValueLabel.textContent = state.barColor.toLowerCase();
+      el.customColorInput.value = /^#[0-9a-fA-F]{6}$/.test(state.barColor) ? state.barColor : '#2b7fff';
+      el.colorSwatches.forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.color.toLowerCase() === state.barColor.toLowerCase());
+      });
+
+      el.heightValueLabel.textContent = `${state.barRowHeight} px`;
+      el.barHeightSlider.value = String(state.barRowHeight);
+
+      el.rowSecValueLabel.textContent = `${state.rowSeconds} 秒 / 列`;
+      el.customRowSecInput.value = String(state.rowSeconds);
+      el.splitPresets.forEach((pill) => {
+        pill.classList.toggle('active', Number(pill.dataset.sec) === state.rowSeconds);
+      });
+
+      if (shouldRender) {
+        renderTimeline();
+      }
+    }
+
+    function setDrawerOpen(open) {
+      el.settingsDrawer.classList.toggle('open', open);
+      el.drawerBackdrop.classList.toggle('open', open);
+    }
+
+    el.openSettingsBtn.addEventListener('click', () => setDrawerOpen(true));
+    el.closeSettingsBtn.addEventListener('click', () => setDrawerOpen(false));
+    el.doneSettingsBtn.addEventListener('click', () => setDrawerOpen(false));
+    el.drawerBackdrop.addEventListener('click', () => setDrawerOpen(false));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && el.settingsDrawer.classList.contains('open')) {
+        setDrawerOpen(false);
+      }
+    });
+
+    el.colorSwatches.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.barColor = btn.dataset.color;
+        savePrefs();
+        applyPrefsToUI(false);
+      });
+    });
+
+    el.customColorInput.addEventListener('input', (e) => {
+      state.barColor = e.target.value;
+      savePrefs();
+      applyPrefsToUI(false);
+    });
+
+    el.barHeightSlider.addEventListener('input', (e) => {
+      state.barRowHeight = Number(e.target.value);
+      savePrefs();
+      applyPrefsToUI(false);
+    });
+
+    function updateRowSeconds(sec) {
+      const clamped = Math.max(10, Math.min(1200, Math.round(Number(sec) || 30)));
+      state.rowSeconds = clamped;
+      savePrefs();
+      applyPrefsToUI(true);
+      scrollToCurrentRowIfNeeded();
+    }
+
+    el.splitPresets.forEach((pill) => {
+      pill.addEventListener('click', () => updateRowSeconds(Number(pill.dataset.sec)));
+    });
+
+    el.customRowSecInput.addEventListener('change', (e) => {
+      updateRowSeconds(e.target.value);
+    });
+
+    el.resetSettingsBtn.addEventListener('click', () => {
+      state.barColor = DEFAULT_PREFS.barColor;
+      state.barRowHeight = DEFAULT_PREFS.barRowHeight;
+      state.rowSeconds = DEFAULT_PREFS.rowSeconds;
+      savePrefs();
+      applyPrefsToUI(true);
+    });
+
+    window.addEventListener('resize', updateMarquee);
 
     function formatTime(sec) {
       if (!isFinite(sec) || sec < 0) sec = 0;
@@ -533,14 +950,6 @@
 
     function formatExact(sec) {
       return `${formatTime(sec)}.${String(Math.floor((sec % 1) * 10))}`;
-    }
-
-    function computeRowSeconds(duration) {
-      if (duration <= 300) return 30;
-      if (duration <= 900) return 60;
-      if (duration <= 2400) return 120;
-      if (duration <= 5400) return 180;
-      return 300;
     }
 
     function buildFileKey(file, duration) {
@@ -819,6 +1228,8 @@
       state.fileName = file.name;
       state.fileSize = file.size;
       el.fileTitle.textContent = file.name;
+      el.fileInfoWrap.title = file.name;
+      updateMarquee();
 
       audio.pause();
       audio.src = url;
@@ -830,7 +1241,6 @@
           alert('無法讀取此檔案的音訊長度，請確認是否為可播放的音訊檔。');
           return;
         }
-        state.rowSeconds = computeRowSeconds(state.duration);
         state.fileKey = buildFileKey(file, state.duration);
 
         const saved = loadFileData(state.fileKey);
@@ -865,7 +1275,6 @@
     }
 
     el.openFileBtn.addEventListener('click', () => el.audioFileInput.click());
-    el.openAllFilesBtn.addEventListener('click', () => el.allFileInput.click());
 
     el.audioFileInput.addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0];
@@ -873,13 +1282,6 @@
       e.target.value = '';
     });
 
-    el.allFileInput.addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      loadAudioFile(file);
-      e.target.value = '';
-    });
-
-    // 拖曳檔案載入支援
     ['dragenter', 'dragover'].forEach((evtName) => {
       el.timelineContainer.addEventListener(evtName, (e) => {
         e.preventDefault();
@@ -1130,6 +1532,9 @@
       reader.readAsText(f);
       e.target.value = '';
     });
+
+    // 初始化偏好設定
+    applyPrefsToUI(false);
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
