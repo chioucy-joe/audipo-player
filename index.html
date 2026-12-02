@@ -398,7 +398,7 @@
       color: #fff;
     }
 
-    /* 浮凸立體按鈕列（參考截圖光影與形狀：上排圓形、下排圓角方塊＋藍光圓形 Play） */
+    /* 浮凸立體按鈕列（上排圓形、下排圓角方塊＋藍光圓形 Play） */
     .marker-ctrl-grid {
       display: grid;
       grid-template-columns: repeat(6, 1fr);
@@ -457,6 +457,17 @@
       box-shadow:
         0 0 12px rgba(43, 127, 255, 0.28),
         inset 2px 2px 6px rgba(5, 7, 11, 0.7);
+    }
+
+    /* 刪點紅、新增黃 凸顯樣式 */
+    .emboss-del-accent {
+      color: #f87171;
+      border-color: rgba(248, 113, 113, 0.22);
+    }
+
+    .emboss-add-accent {
+      color: #ffd400;
+      border-color: rgba(255, 212, 0, 0.24);
     }
 
     .emboss-btn svg {
@@ -782,7 +793,7 @@
       </div>
     </div>
 
-    <!-- 上排 6 顆圓形浮凸按鈕：上分段、下分段、往前微移、往後微移、刪▼、新增▼ -->
+    <!-- 上排 6 顆圓形浮凸按鈕：上分段、下分段、往前微移、往後微移、刪分段（紅）、新增分段（黃） -->
     <div class="marker-ctrl-grid">
       <button class="emboss-btn emboss-round" id="prevMarkerBtn" title="上分段" aria-label="上分段">
         <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -798,35 +809,39 @@
         </svg>
       </button>
 
+      <!-- 往前微移：時間軸刻度線＋向左微距箭頭 -->
       <button class="emboss-btn emboss-round" id="nudgeBackBtn" title="往前微移" aria-label="往前微移">
-        <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="7" y1="6" x2="7" y2="22" />
-          <polygon points="20,8 11,14 20,20" />
-          <polygon points="20,20 24,20 22,23.5" fill="currentColor" stroke="none" />
+        <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="14" y1="5" x2="14" y2="23" stroke-dasharray="2.5 2.5" opacity="0.65" />
+          <line x1="7" y1="14" x2="21" y2="14" />
+          <polyline points="11,10 7,14 11,18" />
         </svg>
       </button>
 
+      <!-- 往後微移：時間軸刻度線＋向右微距箭頭 -->
       <button class="emboss-btn emboss-round" id="nudgeForwardBtn" title="往後微移" aria-label="往後微移">
-        <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="21" y1="6" x2="21" y2="22" />
-          <polygon points="8,8 17,14 8,20" />
-          <polygon points="20,20 24,20 22,23.5" fill="currentColor" stroke="none" />
+        <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="14" y1="5" x2="14" y2="23" stroke-dasharray="2.5 2.5" opacity="0.65" />
+          <line x1="7" y1="14" x2="21" y2="14" />
+          <polyline points="17,10 21,14 17,18" />
         </svg>
       </button>
 
-      <button class="emboss-btn emboss-round" id="deleteMarkerBtn" title="刪分段" aria-label="刪分段">
-        <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="8" y1="8" x2="18" y2="18" />
-          <line x1="18" y1="8" x2="8" y2="18" />
-          <polygon points="19,20 24.5,20 21.75,24.5" fill="currentColor" stroke="none" />
+      <!-- 刪除分段點：紅色圖示＋較大的下三角形 -->
+      <button class="emboss-btn emboss-round emboss-del-accent" id="deleteMarkerBtn" title="刪分段" aria-label="刪分段">
+        <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="6.5" y1="6.5" x2="15.5" y2="15.5" />
+          <line x1="15.5" y1="6.5" x2="6.5" y2="15.5" />
+          <polygon points="15,17.5 25,17.5 20,25" fill="currentColor" stroke="none" />
         </svg>
       </button>
 
-      <button class="emboss-btn emboss-round" id="addMarkerBtn" title="新增分段" aria-label="新增分段">
-        <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="13" y1="7" x2="13" y2="19" />
-          <line x1="7" y1="13" x2="19" y2="13" />
-          <polygon points="19,20 24.5,20 21.75,24.5" fill="currentColor" stroke="none" />
+      <!-- 新增分段點：黃色圖示＋較大的下三角形 -->
+      <button class="emboss-btn emboss-round emboss-add-accent" id="addMarkerBtn" title="新增分段" aria-label="新增分段">
+        <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="11" y1="6" x2="11" y2="16" />
+          <line x1="6" y1="11" x2="16" y2="11" />
+          <polygon points="15,17.5 25,17.5 20,25" fill="currentColor" stroke="none" />
         </svg>
       </button>
     </div>
@@ -855,7 +870,7 @@
 
       <button class="emboss-btn emboss-squircle" id="abLoopBtn" title="A-B 循環" aria-label="A-B 循環">
         <svg viewBox="0 0 28 28" fill="none">
-          <text x="14" y="18" text-anchor="middle" fill="currentColor" font-size="11.5" font-weight="700" letter-spacing="-0.4" font-family="-apple-system, BlinkMacSystemFont, sans-serif">A-B</text>
+          <text x="14" y="18.8" text-anchor="middle" fill="currentColor" font-size="14" font-weight="800" letter-spacing="-0.6" font-family="-apple-system, BlinkMacSystemFont, sans-serif">A-B</text>
         </svg>
       </button>
 
@@ -1544,510 +1559,4 @@
                 const dx = moveEv.clientX - startX;
                 if (Math.abs(dx) > 3) moved = true;
                 const deltaSec = (dx / Math.max(1, rect.width)) * span;
-                const nextTime = Math.max(0, Math.min(state.duration, origTime + deltaSec));
-                state.markers[idx] = Number(nextTime.toFixed(2));
-                sortMarkersAndKeepSelection(state.markers[idx]);
-                renderTimeline();
-              };
-
-              const onUp = () => {
-                pin.removeEventListener('pointermove', onMove);
-                pin.removeEventListener('pointerup', onUp);
-                pin.removeEventListener('pointercancel', onUp);
-                if (!moved) {
-                  setPosition(state.markers[state.selectedIndex]);
-                  updateProgressVisuals();
-                }
-                if (state.abLoopEnabled) {
-                  refreshAbFromSelected();
-                }
-                saveFileData();
-                renderTimeline();
-                syncPlayheadOnly();
-              };
-
-              pin.addEventListener('pointermove', onMove);
-              pin.addEventListener('pointerup', onUp);
-              pin.addEventListener('pointercancel', onUp);
-            });
-
-            track.appendChild(pin);
-          }
-        });
-
-        if (currentT >= rowStart && currentT <= rowEnd && state.duration > 0) {
-          const headPct = Math.min(100, Math.max(0, ((currentT - rowStart) / span) * 100));
-          const thumb = document.createElement('div');
-          thumb.className = 'playhead-thumb';
-          thumb.style.left = `${headPct.toFixed(3)}%`;
-          track.appendChild(thumb);
-        }
-
-        trackWrap.addEventListener('click', (ev) => {
-          if (ev.target.closest('.marker-pin')) return;
-          const rect = track.getBoundingClientRect();
-          const ratio = Math.min(1, Math.max(0, (ev.clientX - rect.left) / Math.max(1, rect.width)));
-          const targetSec = rowStart + ratio * span;
-          setPosition(targetSec);
-          updateProgressVisuals();
-          syncPlayheadOnly();
-        });
-
-        trackWrap.appendChild(track);
-        rowDiv.appendChild(timeLabel);
-        rowDiv.appendChild(trackWrap);
-        frag.appendChild(rowDiv);
-      }
-
-      el.timelineContainer.innerHTML = '';
-      el.timelineContainer.appendChild(frag);
-      el.timelineContainer.scrollTop = prevScrollTop;
-      updateMarkerStatusUI();
-    }
-
-    function setPosition(sec) {
-      const clamped = Math.max(0, Math.min(state.duration || sec, sec));
-      state.savedTime = clamped;
-      if (audio.src) {
-        audio.currentTime = clamped;
-      }
-    }
-
-    function updateProgressVisuals() {
-      const cur = audio.src ? (audio.currentTime || 0) : (state.savedTime || 0);
-      const dur = state.duration || 0;
-      el.timeReadout.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
-      renderPlayPauseIcon(audio.paused);
-    }
-
-    function updateMarkerStatusUI() {
-      el.markerCount.textContent = String(state.markers.length);
-      if (state.selectedIndex >= 0 && state.selectedIndex < state.markers.length) {
-        const t = state.markers[state.selectedIndex];
-        el.selectedMarkerInfo.textContent = `#${state.selectedIndex + 1} (${formatExact(t)})`;
-      } else {
-        el.selectedMarkerInfo.textContent = '無';
-      }
-
-      if (state.abLoopEnabled && state.abStart !== null && state.abEnd !== null) {
-        el.abLoopInfo.textContent = `A-B 循環：${formatTime(state.abStart)} ～ ${formatTime(state.abEnd)}`;
-        el.abLoopBtn.classList.add('active-mode');
-      } else {
-        el.abLoopInfo.textContent = 'A-B 區間：未設定';
-        el.abLoopBtn.classList.remove('active-mode');
-      }
-    }
-
-    function scrollToCurrentRowIfNeeded(forceCenter = false) {
-      if (!state.duration) return;
-      const currentT = audio.src ? (audio.currentTime || 0) : (state.savedTime || 0);
-      const rowIdx = Math.min(
-        Math.max(1, Math.ceil(state.duration / state.rowSeconds)) - 1,
-        Math.max(0, Math.floor(currentT / state.rowSeconds))
-      );
-      const targetRow = el.timelineContainer.querySelector(`.bar-row[data-row-index="${rowIdx}"]`);
-      if (targetRow) {
-        const cRect = el.timelineContainer.getBoundingClientRect();
-        const rRect = targetRow.getBoundingClientRect();
-        if (forceCenter || rRect.top < cRect.top + 12 || rRect.bottom > cRect.bottom - 12) {
-          targetRow.scrollIntoView({ block: 'center', behavior: 'smooth' });
-        }
-      }
-    }
-
-    function refreshAbFromSelected() {
-      if (state.markers.length < 2) {
-        state.abLoopEnabled = false;
-        state.abStart = null;
-        state.abEnd = null;
-        return;
-      }
-      const idx = state.selectedIndex >= 0 ? state.selectedIndex : 0;
-      if (idx < state.markers.length - 1) {
-        state.abStart = state.markers[idx];
-        state.abEnd = state.markers[idx + 1];
-      } else {
-        state.abStart = state.markers[idx - 1];
-        state.abEnd = state.markers[idx];
-      }
-    }
-
-    function loadAudioFile(file) {
-      if (!file) return;
-
-      const url = URL.createObjectURL(file);
-      state.fileName = file.name;
-      state.fileSize = file.size;
-      el.fileTitle.textContent = file.name;
-      el.fileInfoWrap.title = file.name;
-      updateMarquee();
-
-      audio.pause();
-      audio.src = url;
-      audio.load();
-
-      audio.onloadedmetadata = () => {
-        state.duration = audio.duration || 0;
-        if (!state.duration || !isFinite(state.duration)) {
-          alert('無法讀取此檔案的音訊長度，請確認是否為可播放的音訊檔。');
-          return;
-        }
-        state.fileKey = buildFileKey(file.name, file.size, state.duration);
-        state.rowSeconds = computeFitRowSeconds(state.duration);
-
-        const saved = loadFileData(state.fileKey);
-        if (saved && Array.isArray(saved.markers)) {
-          state.markers = saved.markers;
-          state.selectedIndex = typeof saved.selectedIndex === 'number' ? saved.selectedIndex : (saved.markers.length ? 0 : -1);
-          state.abLoopEnabled = Boolean(saved.abLoopEnabled);
-          state.abStart = saved.abStart ?? null;
-          state.abEnd = saved.abEnd ?? null;
-          state.playbackRate = saved.playbackRate || 1.0;
-          audio.playbackRate = state.playbackRate;
-          el.speedSlider.value = String(state.playbackRate);
-          syncSpeedPills(state.playbackRate);
-          const resumePos = typeof saved.lastTime === 'number' && saved.lastTime > 0 && saved.lastTime < state.duration
-            ? saved.lastTime
-            : 0;
-          state.savedTime = resumePos;
-          audio.currentTime = resumePos;
-          el.saveStatus.style.display = 'inline-block';
-        } else {
-          state.markers = [];
-          state.selectedIndex = -1;
-          state.abLoopEnabled = false;
-          state.abStart = null;
-          state.abEnd = null;
-          state.savedTime = 0;
-          audio.currentTime = 0;
-          el.saveStatus.style.display = 'none';
-        }
-
-        audio.pause();
-        sortMarkersAndKeepSelection();
-        applyPrefsToUI(false);
-        renderTimeline();
-        updateProgressVisuals();
-        saveFileData();
-      };
-    }
-
-    el.openFileBtn.addEventListener('click', () => el.audioFileInput.click());
-
-    el.audioFileInput.addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      loadAudioFile(file);
-      e.target.value = '';
-    });
-
-    ['dragenter', 'dragover'].forEach((evtName) => {
-      el.timelineContainer.addEventListener(evtName, (e) => {
-        e.preventDefault();
-        el.timelineContainer.classList.add('drag-over');
-      });
-    });
-
-    ['dragleave', 'dragend', 'drop'].forEach((evtName) => {
-      el.timelineContainer.addEventListener(evtName, (e) => {
-        e.preventDefault();
-        el.timelineContainer.classList.remove('drag-over');
-      });
-    });
-
-    el.timelineContainer.addEventListener('drop', (e) => {
-      e.preventDefault();
-      const files = e.dataTransfer && e.dataTransfer.files;
-      if (files && files.length > 0) {
-        loadAudioFile(files[0]);
-      }
-    });
-
-    el.playPauseBtn.addEventListener('click', () => {
-      if (!audio.src) {
-        alert('請先點擊右上角「Open 音檔」選取音訊檔案。');
-        return;
-      }
-      if (audio.paused) {
-        audio.play().catch(() => {});
-      } else {
-        audio.pause();
-        saveFileData();
-      }
-      updateProgressVisuals();
-    });
-
-    audio.addEventListener('play', () => {
-      updateProgressVisuals();
-    });
-
-    audio.addEventListener('pause', () => {
-      updateProgressVisuals();
-      saveFileData();
-    });
-
-    let lastSaveTick = 0;
-    audio.addEventListener('timeupdate', () => {
-      if (state.abLoopEnabled && state.abStart !== null && state.abEnd !== null) {
-        if (audio.currentTime >= state.abEnd - 0.03) {
-          audio.currentTime = state.abStart;
-        }
-      }
-      state.savedTime = audio.currentTime || 0;
-      updateProgressVisuals();
-      syncPlayheadOnly();
-
-      const now = performance.now();
-      if (now - lastSaveTick > 2000) {
-        lastSaveTick = now;
-        saveFileData();
-      }
-    });
-
-    window.addEventListener('pagehide', saveFileData);
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) saveFileData();
-    });
-
-    el.rewind3Btn.addEventListener('click', () => {
-      if (!audio.src) return;
-      setPosition((audio.currentTime || 0) - 3);
-      updateProgressVisuals();
-      syncPlayheadOnly();
-      saveFileData();
-    });
-
-    el.forward3Btn.addEventListener('click', () => {
-      if (!audio.src) return;
-      setPosition((audio.currentTime || 0) + 3);
-      updateProgressVisuals();
-      syncPlayheadOnly();
-      saveFileData();
-    });
-
-    el.addMarkerBtn.addEventListener('click', () => {
-      if (!audio.src || !state.duration) return;
-      const nowSec = Number(audio.currentTime.toFixed(2));
-      state.markers.push(nowSec);
-      sortMarkersAndKeepSelection(nowSec);
-      if (state.abLoopEnabled) refreshAbFromSelected();
-      saveFileData();
-      renderTimeline();
-    });
-
-    el.prevMarkerBtn.addEventListener('click', () => {
-      if (!state.markers.length || !audio.src) return;
-      const cur = audio.currentTime;
-      let targetIdx = -1;
-      for (let i = state.markers.length - 1; i >= 0; i--) {
-        if (state.markers[i] < cur - 0.15) {
-          targetIdx = i;
-          break;
-        }
-      }
-      if (targetIdx === -1) {
-        targetIdx = state.selectedIndex > 0 ? state.selectedIndex - 1 : state.markers.length - 1;
-      }
-      state.selectedIndex = targetIdx;
-      setPosition(state.markers[targetIdx]);
-      if (state.abLoopEnabled) refreshAbFromSelected();
-      saveFileData();
-      renderTimeline();
-      updateProgressVisuals();
-    });
-
-    el.nextMarkerBtn.addEventListener('click', () => {
-      if (!state.markers.length || !audio.src) return;
-      const cur = audio.currentTime;
-      let targetIdx = -1;
-      for (let i = 0; i < state.markers.length; i++) {
-        if (state.markers[i] > cur + 0.15) {
-          targetIdx = i;
-          break;
-        }
-      }
-      if (targetIdx === -1) {
-        targetIdx = state.selectedIndex < state.markers.length - 1 ? state.selectedIndex + 1 : 0;
-      }
-      state.selectedIndex = targetIdx;
-      setPosition(state.markers[targetIdx]);
-      if (state.abLoopEnabled) refreshAbFromSelected();
-      saveFileData();
-      renderTimeline();
-      updateProgressVisuals();
-    });
-
-    function nudgeSelectedMarker(direction) {
-      if (state.selectedIndex < 0 || !state.markers.length || !audio.src) return;
-      const delta = direction * state.nudgeStep;
-      const updated = Math.max(0, Math.min(state.duration, state.markers[state.selectedIndex] + delta));
-      state.markers[state.selectedIndex] = Number(updated.toFixed(2));
-      sortMarkersAndKeepSelection(state.markers[state.selectedIndex]);
-      setPosition(state.markers[state.selectedIndex]);
-      if (state.abLoopEnabled) refreshAbFromSelected();
-      saveFileData();
-      renderTimeline();
-      updateProgressVisuals();
-    }
-
-    el.nudgeBackBtn.addEventListener('click', () => nudgeSelectedMarker(-1));
-    el.nudgeForwardBtn.addEventListener('click', () => nudgeSelectedMarker(1));
-
-    el.deleteMarkerBtn.addEventListener('click', () => {
-      if (!state.markers.length) return;
-      const idxToRemove = state.selectedIndex >= 0 ? state.selectedIndex : state.markers.length - 1;
-      state.markers.splice(idxToRemove, 1);
-      state.selectedIndex = Math.min(idxToRemove, state.markers.length - 1);
-      if (state.abLoopEnabled) refreshAbFromSelected();
-      saveFileData();
-      renderTimeline();
-    });
-
-    el.abLoopBtn.addEventListener('click', () => {
-      if (!state.abLoopEnabled) {
-        if (state.markers.length < 2) {
-          alert('請先新增至少 2 個黃色分段點，才能以相鄰分段點設定 A-B 區間循環。');
-          return;
-        }
-        state.abLoopEnabled = true;
-        refreshAbFromSelected();
-        if (state.abStart !== null && audio.src) {
-          setPosition(state.abStart);
-        }
-      } else {
-        state.abLoopEnabled = false;
-      }
-      saveFileData();
-      renderTimeline();
-      updateMarkerStatusUI();
-    });
-
-    el.replaySegBtn.addEventListener('click', () => {
-      if (!audio.src) return;
-      const cur = audio.currentTime;
-      let segStart = 0;
-      for (let i = state.markers.length - 1; i >= 0; i--) {
-        if (state.markers[i] <= cur + 0.05) {
-          segStart = state.markers[i];
-          state.selectedIndex = i;
-          break;
-        }
-      }
-      setPosition(segStart);
-      audio.play().catch(() => {});
-      saveFileData();
-      renderTimeline();
-      updateProgressVisuals();
-    });
-
-    function setPlaybackRate(rate) {
-      const clamped = sanitizeRate(rate, 1.0);
-      state.playbackRate = clamped;
-      audio.playbackRate = clamped;
-      audio.preservesPitch = true;
-      el.speedSlider.value = String(clamped);
-      syncSpeedPills(clamped);
-      saveFileData();
-    }
-
-    el.speedPills.forEach((pill, idx) => {
-      pill.addEventListener('click', () => setPlaybackRate(state.speedPresets[idx]));
-    });
-
-    el.speedSlider.addEventListener('input', (e) => {
-      setPlaybackRate(parseFloat(e.target.value));
-    });
-
-    el.exportBtn.addEventListener('click', () => {
-      if (!state.fileKey) return;
-      const dataStr = localStorage.getItem(state.fileKey) || JSON.stringify({
-        fileName: state.fileName,
-        fileSize: state.fileSize,
-        duration: state.duration,
-        markers: state.markers
-      }, null, 2);
-      const blob = new Blob([dataStr], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `${state.fileName || 'markers'}.markers.json`;
-      a.click();
-    });
-
-    el.importJsonBtn.addEventListener('click', () => el.jsonFileInput.click());
-
-    el.jsonFileInput.addEventListener('change', (e) => {
-      const f = e.target.files && e.target.files[0];
-      if (!f) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          if (Array.isArray(parsed.markers)) {
-            state.markers = parsed.markers;
-            sortMarkersAndKeepSelection(0);
-            saveFileData();
-            renderTimeline();
-            alert(`已匯入 ${state.markers.length} 個分段點。`);
-          }
-        } catch {
-          alert('JSON 格式無效。');
-        }
-      };
-      reader.readAsText(f);
-      e.target.value = '';
-    });
-
-    function restoreLastSessionOnStartup() {
-      try {
-        const raw = localStorage.getItem(LAST_SESSION_KEY);
-        if (!raw) return;
-        const last = JSON.parse(raw);
-        if (!last || !last.fileName || !last.duration) return;
-
-        const key = last.fileKey || buildFileKey(last.fileName, last.fileSize || 0, last.duration);
-        const latest = loadFileData(key) || last;
-
-        state.fileKey = key;
-        state.fileName = latest.fileName || last.fileName;
-        state.fileSize = latest.fileSize || last.fileSize || 0;
-        state.duration = latest.duration || last.duration;
-        state.savedTime = typeof latest.lastTime === 'number' ? latest.lastTime : (last.lastTime || 0);
-        state.markers = Array.isArray(latest.markers) ? latest.markers : (last.markers || []);
-        state.selectedIndex = typeof latest.selectedIndex === 'number' ? latest.selectedIndex : (state.markers.length ? 0 : -1);
-        state.abLoopEnabled = Boolean(latest.abLoopEnabled);
-        state.abStart = latest.abStart ?? null;
-        state.abEnd = latest.abEnd ?? null;
-        state.playbackRate = latest.playbackRate || 1.0;
-
-        el.fileTitle.textContent = state.fileName;
-        el.fileInfoWrap.title = state.fileName;
-        updateMarquee();
-
-        el.speedSlider.value = String(state.playbackRate);
-        syncSpeedPills(state.playbackRate);
-        el.saveStatus.style.display = state.markers.length > 0 ? 'inline-block' : 'none';
-
-        el.resumeBanner.style.display = 'block';
-        el.resumeBanner.innerHTML =
-          `上次停在 <strong>${formatTime(state.savedTime)}</strong>（已暫停）。<br />請點右上角「Open 音檔」選取 <strong>${state.fileName}</strong>，再按 <strong>▶</strong> 即可從該位置接續播放。`;
-
-        sortMarkersAndKeepSelection();
-        updateProgressVisuals();
-        updateMarkerStatusUI();
-      } catch (err) {
-        console.warn('還原上次狀態失敗:', err);
-      }
-    }
-
-    applyPrefsToUI(false);
-    restoreLastSessionOnStartup();
-
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch((err) => {
-          console.warn('Service Worker 註冊失敗:', err);
-        });
-      });
-    }
-  </script>
-</body>
-</html>
+                const nextTime = Math.max(
