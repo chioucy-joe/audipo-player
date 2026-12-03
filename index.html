@@ -1029,9 +1029,6 @@
               <span class="toggle-slider"></span>
             </label>
           </div>
-          <div class="setting-desc" id="wakeLockStatusText">
-            啟用後，音訊播放期間會嘗試防止螢幕自動進入省電休眠。
-          </div>
         </div>
       </div>
 
@@ -1158,6 +1155,7 @@
     audio.webkitPreservesPitch = true;
     audio.mozPreservesPitch = true;
 
+    const DEFAULT_APP_TITLE = 'Audipo 風格條形分段聽力播放器';
     const STORAGE_PREFIX = 'audipo_bar_markers_v1::';
     const PREF_STORAGE_KEY = 'audipo_bar_ui_prefs_v1';
     const LAST_SESSION_KEY = 'audipo_bar_last_session_v1';
@@ -1180,6 +1178,94 @@
 
     let activeBlobUrl = null;
     let wakeLockSentinel = null;
+
+    function stripFileExtension(fileName) {
+      if (!fileName) return '';
+      const lastDot = fileName.lastIndexOf('.');
+      if (lastDot <= 0) return fileName;
+      return fileName.slice(0, lastDot);
+    }
+
+    function syncMediaSessionMetadata(fileName) {
+      const displayName = stripFileExtension(fileName) || fileName || DEFAULT_APP_TITLE;
+      document.title = fileName ? displayName : DEFAULT_APP_TITLE;
+
+      if ('mediaSession' in navigator && typeof MediaMetadata === 'function') {
+        try {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: displayName,
+            artist: fileName ? '分段聽力' : '',
+            album: ''
+          });
+        } catch (err) {
+          console.warn('更新 MediaMetadata 失敗:', err);
+        }
+      }
+    }
+
+    function syncMediaSessionPlaybackState() {
+      if (!('mediaSession' in navigator)) return;
+      try {
+        if (!audio.src) {
+          navigator.mediaSession.playbackState = 'none';
+        } else {
+          navigator.mediaSession.playbackState = audio.paused ? 'paused' : 'playing';
+        }
+      } catch {}
+    }
+
+    function setupMediaSessionHandlers() {
+      if (!('mediaSession' in navigator) || typeof navigator.mediaSession.setActionHandler !== 'function') {
+        return;
+      }
+      const safeSet = (action, fn) => {
+        try {
+          navigator.mediaSession.setActionHandler(action, fn);
+        } catch {}
+      };
+
+      safeSet('play', () => {
+        if (audio.src) audio.play().catch(() => {});
+      });
+      safeSet('pause', () => {
+        if (audio.src) {
+          audio.pause();
+          saveFileData();
+        }
+      });
+      safeSet('seekbackward', () => {
+        if (!audio.src) return;
+        setPosition((audio.currentTime || 0) - 3);
+        updateProgressVisuals();
+        syncPlayheadOnly();
+        saveFileData();
+      });
+      safeSet('seekforward', () => {
+        if (!audio.src) return;
+        setPosition((audio.currentTime || 0) + 3);
+        updateProgressVisuals();
+        syncPlayheadOnly();
+        saveFileData();
+      });
+      safeSet('previoustrack', () => {
+        if (state.markers.length && audio.src) {
+          el.prevMarkerBtn.click();
+        } else if (audio.src) {
+          setPosition((audio.currentTime || 0) - 3);
+          updateProgressVisuals();
+          syncPlayheadOnly();
+        }
+      });
+      safeSet('nexttrack', () => {
+        if (state.markers.length && audio.src) {
+          el.nextMarkerBtn.click();
+        } else if (audio.src) {
+          setPosition((audio.currentTime || 0) + 3);
+          updateProgressVisuals();
+          syncPlayheadOnly();
+        }
+      });
+    }
 
     function openAudioDB() {
       return new Promise((resolve, reject) => {
@@ -2065,6 +2151,8 @@
 
       audio.pause();
       syncAudioLoopProperty();
+      syncMediaSessionMetadata(fileName);
+      syncMediaSessionPlaybackState();
       sortMarkersAndKeepSelection();
       applyPrefsToUI(false);
       renderTimeline();
@@ -2082,6 +2170,7 @@
       el.fileTitle.textContent = file.name;
       el.fileInfoWrap.title = file.name;
       updateMarquee();
+      syncMediaSessionMetadata(file.name);
 
       if (persistToIDB) {
         saveAudioToIDB(file);
@@ -2147,11 +2236,13 @@
 
     audio.addEventListener('play', async () => {
       updateProgressVisuals();
+      syncMediaSessionPlaybackState();
       await syncWakeLockState();
     });
 
     audio.addEventListener('pause', async () => {
       updateProgressVisuals();
+      syncMediaSessionPlaybackState();
       saveFileData();
       await syncWakeLockState();
     });
@@ -2411,6 +2502,7 @@
         el.fileTitle.textContent = state.fileName;
         el.fileInfoWrap.title = state.fileName;
         updateMarquee();
+        syncMediaSessionMetadata(state.fileName);
 
         el.speedSlider.value = String(state.playbackRate);
         syncSpeedPills(state.playbackRate);
@@ -2442,6 +2534,8 @@
       }
     }
 
+    setupMediaSessionHandlers();
+    syncMediaSessionPlaybackState();
     applyPrefsToUI(false);
     restoreLastSessionOnStartup();
 
