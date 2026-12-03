@@ -633,10 +633,26 @@
       flex: 1;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      padding: 14px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 12px;
+    }
+
+    .setting-card {
+      background: #11151d;
+      border: 1px solid #232a3a;
+      border-radius: 10px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .setting-divider {
+      height: 1px;
+      background: #232a3a;
+      margin: 2px 0;
     }
 
     .setting-group {
@@ -1000,117 +1016,132 @@
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <aside class="settings-drawer" id="settingsDrawer" aria-label="控制台">
     <div class="drawer-header">
-      <span>音訊條控制台</span>
+      <span>控制台</span>
       <button class="btn btn-icon" id="closeSettingsBtn" aria-label="關閉控制台">✕</button>
     </div>
     <div class="drawer-body">
-      <div class="setting-group">
-        <div class="setting-label-row">
-          <span>播放時停用手機自動關螢幕</span>
-          <label class="toggle-switch" title="播放時保持螢幕喚醒">
-            <input type="checkbox" id="keepAwakeToggle" />
-            <span class="toggle-slider"></span>
-          </label>
-        </div>
-        <div class="setting-desc" id="wakeLockStatusText">
-          啟用後，音訊播放期間會嘗試防止螢幕自動進入省電休眠。
-        </div>
-      </div>
-
-      <div class="setting-group">
-        <div class="setting-label-row">
-          <span>自訂調速倍率（保留 1.0x）</span>
-          <span class="setting-value">0.5 ～ 2.0</span>
-        </div>
-        <div class="speed-config-grid">
-          <div class="speed-slot-box">
-            <span>第 1 鍵</span>
-            <input type="number" id="speedSlot0Input" min="0.5" max="2.0" step="0.05" value="0.85" />
+      <div class="setting-card">
+        <div class="setting-group">
+          <div class="setting-label-row">
+            <span>播放時停用手機自動關螢幕</span>
+            <label class="toggle-switch" title="播放時保持螢幕喚醒">
+              <input type="checkbox" id="keepAwakeToggle" />
+              <span class="toggle-slider"></span>
+            </label>
           </div>
-          <div class="speed-slot-box">
-            <span>第 2 鍵</span>
-            <input type="number" id="speedSlot1Input" min="0.5" max="2.0" step="0.05" value="0.9" />
-          </div>
-          <div class="speed-slot-box">
-            <span>預設鍵</span>
-            <div class="speed-slot-fixed">1.0x</div>
-          </div>
-          <div class="speed-slot-box">
-            <span>第 4 鍵</span>
-            <input type="number" id="speedSlot3Input" min="0.5" max="2.0" step="0.05" value="1.1" />
+          <div class="setting-desc" id="wakeLockStatusText">
+            啟用後，音訊播放期間會嘗試防止螢幕自動進入省電休眠。
           </div>
         </div>
       </div>
 
-      <div class="setting-group">
-        <div class="setting-label-row">
-          <span>音訊條顏色</span>
-          <span class="setting-value" id="colorValueLabel">#2b7fff</span>
-        </div>
-        <div class="color-swatches" id="colorSwatches">
-          <button class="swatch-btn active" data-color="#2b7fff" style="background:#2b7fff;" title="預設藍"></button>
-          <button class="swatch-btn" data-color="#22c55e" style="background:#22c55e;" title="翠綠"></button>
-          <button class="swatch-btn" data-color="#f59e0b" style="background:#f59e0b;" title="琥珀橘"></button>
-          <button class="swatch-btn" data-color="#ec4899" style="background:#ec4899;" title="桃粉"></button>
-          <button class="swatch-btn" data-color="#a855f7" style="background:#a855f7;" title="紫羅蘭"></button>
-        </div>
-        <div class="custom-color-row">
-          <input type="color" id="customColorInput" value="#2b7fff" title="自訂顏色" />
-          <span>自訂色票</span>
-        </div>
-      </div>
-
-      <div class="setting-group">
-        <div class="setting-label-row">
-          <span>音訊條高度（PX）</span>
-          <span class="setting-value" id="heightValueLabel">34 px</span>
-        </div>
-        <input type="range" id="barHeightSlider" min="24" max="64" step="2" value="34" />
-      </div>
-
-      <div class="setting-group">
-        <div class="setting-label-row">
-          <span>每列分列秒數</span>
-          <span class="setting-value" id="rowSecValueLabel">30 秒 / 列</span>
-        </div>
-        <div class="split-presets" id="splitPresets">
-          <button class="split-pill active" data-sec="30">30s</button>
-          <button class="split-pill" data-sec="60">60s</button>
-          <button class="split-pill" data-sec="120">120s</button>
-          <button class="split-pill" data-sec="180">180s</button>
-        </div>
-        <div class="num-input-row">
-          <input type="number" id="customRowSecInput" min="1" max="3600" step="5" value="30" />
-          <span style="font-size:12px;color:var(--text-sub);">秒/列</span>
+      <div class="setting-card">
+        <div class="setting-group">
+          <div class="setting-label-row">
+            <span>自訂調速倍率（保留 1.0x）</span>
+            <span class="setting-value">0.5 ～ 2.0</span>
+          </div>
+          <div class="speed-config-grid">
+            <div class="speed-slot-box">
+              <span>第 1 鍵</span>
+              <input type="number" id="speedSlot0Input" min="0.5" max="2.0" step="0.05" value="0.85" />
+            </div>
+            <div class="speed-slot-box">
+              <span>第 2 鍵</span>
+              <input type="number" id="speedSlot1Input" min="0.5" max="2.0" step="0.05" value="0.9" />
+            </div>
+            <div class="speed-slot-box">
+              <span>預設鍵</span>
+              <div class="speed-slot-fixed">1.0x</div>
+            </div>
+            <div class="speed-slot-box">
+              <span>第 4 鍵</span>
+              <input type="number" id="speedSlot3Input" min="0.5" max="2.0" step="0.05" value="1.1" />
+            </div>
+          </div>
         </div>
       </div>
 
-      <div class="setting-group">
-        <div class="setting-label-row">
-          <span>分段微調時間長度</span>
-          <span class="setting-value" id="nudgeStepValueLabel">0.2 秒</span>
+      <div class="setting-card">
+        <div class="setting-group">
+          <div class="setting-label-row">
+            <span>音訊條顏色</span>
+            <span class="setting-value" id="colorValueLabel">#2b7fff</span>
+          </div>
+          <div class="color-swatches" id="colorSwatches">
+            <button class="swatch-btn active" data-color="#2b7fff" style="background:#2b7fff;" title="預設藍"></button>
+            <button class="swatch-btn" data-color="#22c55e" style="background:#22c55e;" title="翠綠"></button>
+            <button class="swatch-btn" data-color="#f59e0b" style="background:#f59e0b;" title="琥珀橘"></button>
+            <button class="swatch-btn" data-color="#ec4899" style="background:#ec4899;" title="桃粉"></button>
+            <button class="swatch-btn" data-color="#a855f7" style="background:#a855f7;" title="紫羅蘭"></button>
+          </div>
+          <div class="custom-color-row">
+            <input type="color" id="customColorInput" value="#2b7fff" title="自訂顏色" />
+            <span>自訂色票</span>
+          </div>
         </div>
-        <div class="nudge-presets" id="nudgePresets">
-          <button class="nudge-pill" data-step="0.1">0.1s</button>
-          <button class="nudge-pill active" data-step="0.2">0.2s</button>
-          <button class="nudge-pill" data-step="0.5">0.5s</button>
-          <button class="nudge-pill" data-step="1.0">1.0s</button>
-        </div>
-        <div class="num-input-row">
-          <input type="number" id="customNudgeStepInput" min="0.05" max="10" step="0.05" value="0.2" />
-          <span style="font-size:12px;color:var(--text-sub);">秒/次</span>
+
+        <div class="setting-divider"></div>
+
+        <div class="setting-group">
+          <div class="setting-label-row">
+            <span>音訊條高度（PX）</span>
+            <span class="setting-value" id="heightValueLabel">34 px</span>
+          </div>
+          <input type="range" id="barHeightSlider" min="24" max="64" step="2" value="34" />
         </div>
       </div>
 
-      <div class="setting-group">
-        <div class="setting-label-row">
-          <span>分段點備份與重設</span>
+      <div class="setting-card">
+        <div class="setting-group">
+          <div class="setting-label-row">
+            <span>每列分列秒數</span>
+            <span class="setting-value" id="rowSecValueLabel">30 秒 / 列</span>
+          </div>
+          <div class="split-presets" id="splitPresets">
+            <button class="split-pill active" data-sec="30">30s</button>
+            <button class="split-pill" data-sec="60">60s</button>
+            <button class="split-pill" data-sec="120">120s</button>
+            <button class="split-pill" data-sec="180">180s</button>
+          </div>
+          <div class="num-input-row">
+            <input type="number" id="customRowSecInput" min="1" max="3600" step="5" value="30" />
+            <span style="font-size:12px;color:var(--text-sub);">秒/列</span>
+          </div>
         </div>
-        <div class="io-btn-row">
-          <button class="btn" id="exportBtn" title="匯出目前音檔分段 JSON">⬇ 匯出分段</button>
-          <button class="btn" id="importJsonBtn" title="匯入分段 JSON">⬆ 匯入分段</button>
+
+        <div class="setting-divider"></div>
+
+        <div class="setting-group">
+          <div class="setting-label-row">
+            <span>分段微調時間長度</span>
+            <span class="setting-value" id="nudgeStepValueLabel">0.2 秒</span>
+          </div>
+          <div class="nudge-presets" id="nudgePresets">
+            <button class="nudge-pill" data-step="0.1">0.1s</button>
+            <button class="nudge-pill active" data-step="0.2">0.2s</button>
+            <button class="nudge-pill" data-step="0.5">0.5s</button>
+            <button class="nudge-pill" data-step="1.0">1.0s</button>
+          </div>
+          <div class="num-input-row">
+            <input type="number" id="customNudgeStepInput" min="0.05" max="10" step="0.05" value="0.2" />
+            <span style="font-size:12px;color:var(--text-sub);">秒/次</span>
+          </div>
         </div>
-        <button class="btn btn-danger-outline" id="resetMarkersBtn" title="清空目前音檔所有分段點">↺ 分段點一鍵重設</button>
+      </div>
+
+      <div class="setting-card">
+        <div class="setting-group">
+          <div class="setting-label-row">
+            <span>分段點備份與重設</span>
+          </div>
+          <div class="io-btn-row">
+            <button class="btn" id="exportBtn" title="匯出目前音檔分段 JSON">⬇ 匯出分段</button>
+            <button class="btn" id="importJsonBtn" title="匯入分段 JSON">⬆ 匯入分段</button>
+          </div>
+          <div class="setting-divider"></div>
+          <button class="btn btn-danger-outline" id="resetMarkersBtn" title="清空目前音檔所有分段點">↺ 分段點一鍵重設</button>
+        </div>
       </div>
     </div>
     <div class="drawer-footer">
