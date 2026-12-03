@@ -398,7 +398,6 @@
       color: #fff;
     }
 
-    /* 浮凸立體按鈕列（上排圓形、下排圓角方塊＋藍光圓形 Play） */
     .marker-ctrl-grid {
       display: grid;
       grid-template-columns: repeat(6, 1fr);
@@ -459,7 +458,6 @@
         inset 2px 2px 6px rgba(5, 7, 11, 0.7);
     }
 
-    /* 刪點紅、新增黃 凸顯樣式 */
     .emboss-del-accent {
       color: #f87171;
       border-color: rgba(248, 113, 113, 0.22);
@@ -478,7 +476,6 @@
       filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.75));
     }
 
-    /* 突出藍色發光 Play 按鈕 */
     .emboss-play {
       width: 56px;
       height: 56px;
@@ -533,7 +530,6 @@
       }
     }
 
-    /* 側邊欄控制台 */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
@@ -774,9 +770,9 @@
       <div style="font-size: 16px; font-weight: 600; color: #e2e8f0;">點擊右上角「Open 音檔」或拖曳音檔進來</div>
       <div class="resume-banner" id="resumeBanner" style="display:none;"></div>
       <div class="drop-hint-box">
-        • 載入音檔時會自動計算滿版列數，完整呈現整段音訊條。<br />
+        • 載入音檔時會自動計算滿版列數，並於本地快取最近使用的音檔。<br />
         • 黃色三角分段點與上次停留時間會隨個別音檔自動儲存。<br />
-        • 重開 App 時會還原上次紀錄並停在暫停狀態，按 ▶ 即可接續。
+        • 重開 App 時會自動載入上次音檔並停在暫停狀態，按 ▶ 即可接續。
       </div>
     </div>
   </main>
@@ -793,7 +789,6 @@
       </div>
     </div>
 
-    <!-- 上排 6 顆圓形浮凸按鈕：上分段、下分段、往前微移、往後微移、刪分段（紅）、新增分段（黃） -->
     <div class="marker-ctrl-grid">
       <button class="emboss-btn emboss-round" id="prevMarkerBtn" title="上分段" aria-label="上分段">
         <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -809,7 +804,6 @@
         </svg>
       </button>
 
-      <!-- 往前微移：時間軸刻度線＋向左微距箭頭 -->
       <button class="emboss-btn emboss-round" id="nudgeBackBtn" title="往前微移" aria-label="往前微移">
         <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
           <line x1="14" y1="5" x2="14" y2="23" stroke-dasharray="2.5 2.5" opacity="0.65" />
@@ -818,7 +812,6 @@
         </svg>
       </button>
 
-      <!-- 往後微移：時間軸刻度線＋向右微距箭頭 -->
       <button class="emboss-btn emboss-round" id="nudgeForwardBtn" title="往後微移" aria-label="往後微移">
         <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
           <line x1="14" y1="5" x2="14" y2="23" stroke-dasharray="2.5 2.5" opacity="0.65" />
@@ -827,7 +820,6 @@
         </svg>
       </button>
 
-      <!-- 刪除分段點：紅色圖示＋較大的下三角形 -->
       <button class="emboss-btn emboss-round emboss-del-accent" id="deleteMarkerBtn" title="刪分段" aria-label="刪分段">
         <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <line x1="6.5" y1="6.5" x2="15.5" y2="15.5" />
@@ -836,7 +828,6 @@
         </svg>
       </button>
 
-      <!-- 新增分段點：黃色圖示＋較大的下三角形 -->
       <button class="emboss-btn emboss-round emboss-add-accent" id="addMarkerBtn" title="新增分段" aria-label="新增分段">
         <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <line x1="11" y1="6" x2="11" y2="16" />
@@ -846,7 +837,6 @@
       </button>
     </div>
 
-    <!-- 下排 5 顆浮凸按鈕：倒退 3s、前進 3s、藍光圓形 Play、A-B 循環、重播段 -->
     <div class="main-transport-grid">
       <button class="emboss-btn emboss-squircle" id="rewind3Btn" title="倒退 3 秒" aria-label="倒退 3 秒">
         <svg viewBox="0 0 28 28" fill="currentColor">
@@ -1003,6 +993,11 @@
     const PREF_STORAGE_KEY = 'audipo_bar_ui_prefs_v1';
     const LAST_SESSION_KEY = 'audipo_bar_last_session_v1';
 
+    const AUDIO_DB_NAME = 'audipo_bar_audio_db_v1';
+    const AUDIO_DB_VERSION = 1;
+    const AUDIO_STORE_NAME = 'last_audio_store';
+    const LAST_AUDIO_RECORD_ID = 'latest_audio';
+
     const DEFAULT_SPEED_PRESETS = [0.85, 0.9, 1.0, 1.1];
 
     const DEFAULT_PREFS = {
@@ -1012,6 +1007,73 @@
       nudgeStep: 0.2,
       speedPresets: [...DEFAULT_SPEED_PRESETS]
     };
+
+    let activeBlobUrl = null;
+
+    function openAudioDB() {
+      return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) {
+          reject(new Error('不支援 IndexedDB'));
+          return;
+        }
+        const req = indexedDB.open(AUDIO_DB_NAME, AUDIO_DB_VERSION);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(AUDIO_STORE_NAME)) {
+            db.createObjectStore(AUDIO_STORE_NAME, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error || new Error('開啟 IndexedDB 失敗'));
+      });
+    }
+
+    async function saveAudioToIDB(file) {
+      try {
+        const db = await openAudioDB();
+        const blobCopy = file.slice(0, file.size, file.type || 'audio/*');
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(AUDIO_STORE_NAME, 'readwrite');
+          const store = tx.objectStore(AUDIO_STORE_NAME);
+          store.put({
+            id: LAST_AUDIO_RECORD_ID,
+            fileName: file.name,
+            fileSize: file.size,
+            mimeType: file.type || 'audio/*',
+            blob: blobCopy,
+            updatedAt: Date.now()
+          });
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error || new Error('寫入音檔至 IndexedDB 失敗'));
+        });
+      } catch (err) {
+        console.warn('儲存音檔至 IndexedDB 失敗（可能因檔案過大或儲存空間受限）:', err);
+      }
+    }
+
+    async function loadAudioFromIDB() {
+      try {
+        const db = await openAudioDB();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(AUDIO_STORE_NAME, 'readonly');
+          const store = tx.objectStore(AUDIO_STORE_NAME);
+          const req = store.get(LAST_AUDIO_RECORD_ID);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error || new Error('讀取 IndexedDB 音檔失敗'));
+        });
+      } catch (err) {
+        console.warn('讀取 IndexedDB 音檔失敗:', err);
+        return null;
+      }
+    }
+
+    function setAudioSourceUrl(url) {
+      if (activeBlobUrl && activeBlobUrl !== url) {
+        URL.revokeObjectURL(activeBlobUrl);
+      }
+      activeBlobUrl = url;
+      audio.src = url;
+    }
 
     function sanitizeRate(val, fallback) {
       const n = Number(val);
@@ -1687,8 +1749,56 @@
       }
     }
 
-    function loadAudioFile(file) {
+    function applySavedMetadataForFile(fileName, fileSize, duration, preferredSavedTime = null) {
+      state.duration = duration;
+      state.fileKey = buildFileKey(fileName, fileSize, state.duration);
+      state.rowSeconds = computeFitRowSeconds(state.duration);
+
+      const saved = loadFileData(state.fileKey);
+      if (saved && Array.isArray(saved.markers)) {
+        state.markers = saved.markers;
+        state.selectedIndex = typeof saved.selectedIndex === 'number' ? saved.selectedIndex : (saved.markers.length ? 0 : -1);
+        state.abLoopEnabled = Boolean(saved.abLoopEnabled);
+        state.abStart = saved.abStart ?? null;
+        state.abEnd = saved.abEnd ?? null;
+        state.playbackRate = saved.playbackRate || 1.0;
+        audio.playbackRate = state.playbackRate;
+        audio.preservesPitch = true;
+        el.speedSlider.value = String(state.playbackRate);
+        syncSpeedPills(state.playbackRate);
+
+        const rawPos = typeof preferredSavedTime === 'number'
+          ? preferredSavedTime
+          : (typeof saved.lastTime === 'number' ? saved.lastTime : 0);
+        const resumePos = rawPos > 0 && rawPos < state.duration ? rawPos : 0;
+        state.savedTime = resumePos;
+        audio.currentTime = resumePos;
+        el.saveStatus.style.display = 'inline-block';
+      } else {
+        state.markers = [];
+        state.selectedIndex = -1;
+        state.abLoopEnabled = false;
+        state.abStart = null;
+        state.abEnd = null;
+        const resumePos = typeof preferredSavedTime === 'number' && preferredSavedTime > 0 && preferredSavedTime < state.duration
+          ? preferredSavedTime
+          : 0;
+        state.savedTime = resumePos;
+        audio.currentTime = resumePos;
+        el.saveStatus.style.display = 'none';
+      }
+
+      audio.pause();
+      sortMarkersAndKeepSelection();
+      applyPrefsToUI(false);
+      renderTimeline();
+      updateProgressVisuals();
+      saveFileData();
+    }
+
+    function loadAudioFile(file, options = {}) {
       if (!file) return;
+      const { persistToIDB = true, preferredSavedTime = null } = options;
 
       const url = URL.createObjectURL(file);
       state.fileName = file.name;
@@ -1697,53 +1807,21 @@
       el.fileInfoWrap.title = file.name;
       updateMarquee();
 
+      if (persistToIDB) {
+        saveAudioToIDB(file);
+      }
+
       audio.pause();
-      audio.src = url;
+      setAudioSourceUrl(url);
       audio.load();
 
       audio.onloadedmetadata = () => {
-        state.duration = audio.duration || 0;
-        if (!state.duration || !isFinite(state.duration)) {
+        const dur = audio.duration || 0;
+        if (!dur || !isFinite(dur)) {
           alert('無法讀取此檔案的音訊長度，請確認是否為可播放的音訊檔。');
           return;
         }
-        state.fileKey = buildFileKey(file.name, file.size, state.duration);
-        state.rowSeconds = computeFitRowSeconds(state.duration);
-
-        const saved = loadFileData(state.fileKey);
-        if (saved && Array.isArray(saved.markers)) {
-          state.markers = saved.markers;
-          state.selectedIndex = typeof saved.selectedIndex === 'number' ? saved.selectedIndex : (saved.markers.length ? 0 : -1);
-          state.abLoopEnabled = Boolean(saved.abLoopEnabled);
-          state.abStart = saved.abStart ?? null;
-          state.abEnd = saved.abEnd ?? null;
-          state.playbackRate = saved.playbackRate || 1.0;
-          audio.playbackRate = state.playbackRate;
-          el.speedSlider.value = String(state.playbackRate);
-          syncSpeedPills(state.playbackRate);
-          const resumePos = typeof saved.lastTime === 'number' && saved.lastTime > 0 && saved.lastTime < state.duration
-            ? saved.lastTime
-            : 0;
-          state.savedTime = resumePos;
-          audio.currentTime = resumePos;
-          el.saveStatus.style.display = 'inline-block';
-        } else {
-          state.markers = [];
-          state.selectedIndex = -1;
-          state.abLoopEnabled = false;
-          state.abStart = null;
-          state.abEnd = null;
-          state.savedTime = 0;
-          audio.currentTime = 0;
-          el.saveStatus.style.display = 'none';
-        }
-
-        audio.pause();
-        sortMarkersAndKeepSelection();
-        applyPrefsToUI(false);
-        renderTimeline();
-        updateProgressVisuals();
-        saveFileData();
+        applySavedMetadataForFile(file.name, file.size, dur, preferredSavedTime);
       };
     }
 
@@ -1751,7 +1829,7 @@
 
     el.audioFileInput.addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0];
-      loadAudioFile(file);
+      loadAudioFile(file, { persistToIDB: true });
       e.target.value = '';
     });
 
@@ -1773,7 +1851,7 @@
       e.preventDefault();
       const files = e.dataTransfer && e.dataTransfer.files;
       if (files && files.length > 0) {
-        loadAudioFile(files[0]);
+        loadAudioFile(files[0], { persistToIDB: true });
       }
     });
 
@@ -2011,27 +2089,35 @@
       e.target.value = '';
     });
 
-    function restoreLastSessionOnStartup() {
+    async function restoreLastSessionOnStartup() {
       try {
         const raw = localStorage.getItem(LAST_SESSION_KEY);
-        if (!raw) return;
-        const last = JSON.parse(raw);
-        if (!last || !last.fileName || !last.duration) return;
+        const last = raw ? JSON.parse(raw) : null;
+        const idbRecord = await loadAudioFromIDB();
 
-        const key = last.fileKey || buildFileKey(last.fileName, last.fileSize || 0, last.duration);
-        const latest = loadFileData(key) || last;
+        const targetName = (last && last.fileName) || (idbRecord && idbRecord.fileName);
+        const targetSize = (last && last.fileSize) || (idbRecord && idbRecord.fileSize) || 0;
+        const targetDuration = (last && last.duration) || 0;
+        const targetTime = typeof (last && last.lastTime) === 'number' ? last.lastTime : 0;
+
+        if (!targetName) return;
+
+        const key = (last && last.fileKey) || (targetDuration > 0 ? buildFileKey(targetName, targetSize, targetDuration) : null);
+        const latest = key ? (loadFileData(key) || last) : last;
 
         state.fileKey = key;
-        state.fileName = latest.fileName || last.fileName;
-        state.fileSize = latest.fileSize || last.fileSize || 0;
-        state.duration = latest.duration || last.duration;
-        state.savedTime = typeof latest.lastTime === 'number' ? latest.lastTime : (last.lastTime || 0);
-        state.markers = Array.isArray(latest.markers) ? latest.markers : (last.markers || []);
-        state.selectedIndex = typeof latest.selectedIndex === 'number' ? latest.selectedIndex : (state.markers.length ? 0 : -1);
-        state.abLoopEnabled = Boolean(latest.abLoopEnabled);
-        state.abStart = latest.abStart ?? null;
-        state.abEnd = latest.abEnd ?? null;
-        state.playbackRate = latest.playbackRate || 1.0;
+        state.fileName = targetName;
+        state.fileSize = targetSize;
+        state.duration = targetDuration;
+        state.savedTime = typeof (latest && latest.lastTime) === 'number' ? latest.lastTime : targetTime;
+        state.markers = (latest && Array.isArray(latest.markers)) ? latest.markers : [];
+        state.selectedIndex = (latest && typeof latest.selectedIndex === 'number')
+          ? latest.selectedIndex
+          : (state.markers.length ? 0 : -1);
+        state.abLoopEnabled = Boolean(latest && latest.abLoopEnabled);
+        state.abStart = (latest && latest.abStart) ?? null;
+        state.abEnd = (latest && latest.abEnd) ?? null;
+        state.playbackRate = (latest && latest.playbackRate) || 1.0;
 
         el.fileTitle.textContent = state.fileName;
         el.fileInfoWrap.title = state.fileName;
@@ -2040,6 +2126,19 @@
         el.speedSlider.value = String(state.playbackRate);
         syncSpeedPills(state.playbackRate);
         el.saveStatus.style.display = state.markers.length > 0 ? 'inline-block' : 'none';
+
+        if (idbRecord && idbRecord.blob) {
+          const restoredFile = new File(
+            [idbRecord.blob],
+            idbRecord.fileName || targetName,
+            { type: idbRecord.mimeType || idbRecord.blob.type || 'audio/*' }
+          );
+          loadAudioFile(restoredFile, {
+            persistToIDB: false,
+            preferredSavedTime: state.savedTime
+          });
+          return;
+        }
 
         el.resumeBanner.style.display = 'block';
         el.resumeBanner.innerHTML =
