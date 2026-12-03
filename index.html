@@ -158,6 +158,17 @@
       font-size: 13px;
     }
 
+    .btn-danger-outline {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(248, 113, 113, 0.45);
+      color: #fca5a5;
+      width: 100%;
+    }
+
+    .btn-danger-outline:active {
+      background: rgba(239, 68, 68, 0.24);
+    }
+
     .marker-strip {
       display: flex;
       align-items: center;
@@ -365,24 +376,67 @@
       font-size: 13px;
       font-variant-numeric: tabular-nums;
       gap: 6px;
+      min-width: 0;
+    }
+
+    .time-cluster {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .mini-icon-btn {
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border-radius: 6px;
+      background: #202634;
+      border: 1px solid #323a4d;
+      color: #c8d2e6;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.12s, transform 0.08s, color 0.12s, border-color 0.12s;
+      flex-shrink: 0;
+    }
+
+    .mini-icon-btn:active {
+      transform: scale(0.94);
+      background: #2b3346;
+    }
+
+    .mini-icon-btn.active {
+      background: rgba(43, 127, 255, 0.22);
+      border-color: #60a5fa;
+      color: #60a5fa;
+    }
+
+    .mini-icon-btn svg {
+      width: 13px;
+      height: 13px;
+      display: block;
     }
 
     .time-readout {
       font-weight: 700;
       color: var(--text-main);
       white-space: nowrap;
+      font-size: 12.5px;
     }
 
     .speed-group {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       flex-wrap: nowrap;
+      min-width: 0;
     }
 
     .speed-pill {
-      padding: 4px 6px;
-      font-size: 11px;
+      padding: 4px 5px;
+      font-size: 10.5px;
       border-radius: 6px;
       background: #222733;
       border: 1px solid #32394a;
@@ -597,6 +651,59 @@
       justify-content: space-between;
       font-size: 13px;
       font-weight: 600;
+      gap: 8px;
+    }
+
+    .setting-desc {
+      font-size: 11.5px;
+      color: var(--text-sub);
+      line-height: 1.45;
+    }
+
+    .toggle-switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #2c3344;
+      border: 1px solid #3f485e;
+      transition: 0.18s;
+      border-radius: 999px;
+    }
+
+    .toggle-slider::before {
+      position: absolute;
+      content: "";
+      height: 16px;
+      width: 16px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #cbd5e1;
+      transition: 0.18s;
+      border-radius: 50%;
+    }
+
+    .toggle-switch input:checked + .toggle-slider {
+      background-color: #2563eb;
+      border-color: #60a5fa;
+    }
+
+    .toggle-switch input:checked + .toggle-slider::before {
+      transform: translateX(20px);
+      background-color: #ffffff;
     }
 
     .setting-value {
@@ -779,13 +886,30 @@
 
   <footer class="bottom-controls">
     <div class="status-row">
-      <span class="time-readout" id="timeReadout">00:00 / 00:00</span>
+      <div class="time-cluster">
+        <button class="mini-icon-btn" id="jumpStartBtn" title="回到開頭 (00:00)" aria-label="回到開頭">
+          <svg viewBox="0 0 16 16" fill="currentColor">
+            <rect x="2.5" y="3" width="2" height="10" rx="0.5" />
+            <polygon points="13,3.5 6.5,8 13,12.5" />
+          </svg>
+        </button>
+        <span class="time-readout" id="timeReadout">00:00 / 00:00</span>
+      </div>
+
       <div class="speed-group" id="speedGroup">
         <button class="speed-pill" data-slot="0">0.85x</button>
         <button class="speed-pill" data-slot="1">0.9x</button>
         <button class="speed-pill active" data-slot="2">1.0x</button>
         <button class="speed-pill" data-slot="3">1.1x</button>
-        <input id="speedSlider" type="range" min="0.5" max="2.0" step="0.05" value="1.0" style="width: 58px;" title="微調語速" />
+        <input id="speedSlider" type="range" min="0.5" max="2.0" step="0.05" value="1.0" style="width: 46px;" title="微調語速" />
+        <button class="mini-icon-btn" id="trackLoopToggleBtn" title="整首循環播放開關" aria-label="整首循環播放開關">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11.5 3.5H5a2.5 2.5 0 0 0-2.5 2.5v.5" />
+            <polyline points="9.8 1.8 11.7 3.5 9.8 5.2" />
+            <path d="M4.5 12.5H11A2.5 2.5 0 0 0 13.5 10v-.5" />
+            <polyline points="6.2 14.2 4.3 12.5 6.2 10.8" />
+          </svg>
+        </button>
       </div>
     </div>
 
@@ -882,6 +1006,19 @@
     <div class="drawer-body">
       <div class="setting-group">
         <div class="setting-label-row">
+          <span>播放時停用手機自動關螢幕</span>
+          <label class="toggle-switch" title="播放時保持螢幕喚醒">
+            <input type="checkbox" id="keepAwakeToggle" />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="setting-desc" id="wakeLockStatusText">
+          啟用後，音訊播放期間會嘗試防止螢幕自動進入省電休眠。
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label-row">
           <span>自訂調速倍率（保留 1.0x）</span>
           <span class="setting-value">0.5 ～ 2.0</span>
         </div>
@@ -967,12 +1104,13 @@
 
       <div class="setting-group">
         <div class="setting-label-row">
-          <span>分段點備份（JSON）</span>
+          <span>分段點備份與重設</span>
         </div>
         <div class="io-btn-row">
           <button class="btn" id="exportBtn" title="匯出目前音檔分段 JSON">⬇ 匯出分段</button>
           <button class="btn" id="importJsonBtn" title="匯入分段 JSON">⬆ 匯入分段</button>
         </div>
+        <button class="btn btn-danger-outline" id="resetMarkersBtn" title="清空目前音檔所有分段點">↺ 分段點一鍵重設</button>
       </div>
     </div>
     <div class="drawer-footer">
@@ -1005,10 +1143,12 @@
       barRowHeight: 34,
       rowSeconds: 30,
       nudgeStep: 0.2,
-      speedPresets: [...DEFAULT_SPEED_PRESETS]
+      speedPresets: [...DEFAULT_SPEED_PRESETS],
+      keepAwakeWhilePlaying: false
     };
 
     let activeBlobUrl = null;
+    let wakeLockSentinel = null;
 
     function openAudioDB() {
       return new Promise((resolve, reject) => {
@@ -1047,7 +1187,7 @@
           tx.onerror = () => reject(tx.error || new Error('寫入音檔至 IndexedDB 失敗'));
         });
       } catch (err) {
-        console.warn('儲存音檔至 IndexedDB 失敗（可能因檔案過大或儲存空間受限）:', err);
+        console.warn('儲存音檔至 IndexedDB 失敗:', err);
       }
     }
 
@@ -1101,7 +1241,8 @@
           barRowHeight: h >= 24 && h <= 64 ? h : DEFAULT_PREFS.barRowHeight,
           rowSeconds: rSec >= 1 && rSec <= 3600 ? rSec : DEFAULT_PREFS.rowSeconds,
           nudgeStep: nStep >= 0.05 && nStep <= 10 ? Number(nStep.toFixed(2)) : DEFAULT_PREFS.nudgeStep,
-          speedPresets
+          speedPresets,
+          keepAwakeWhilePlaying: Boolean(parsed.keepAwakeWhilePlaying)
         };
       } catch {
         return { ...DEFAULT_PREFS, speedPresets: [...DEFAULT_SPEED_PRESETS] };
@@ -1115,7 +1256,8 @@
           barRowHeight: state.barRowHeight,
           rowSeconds: state.rowSeconds,
           nudgeStep: state.nudgeStep,
-          speedPresets: state.speedPresets
+          speedPresets: state.speedPresets,
+          keepAwakeWhilePlaying: state.keepAwakeWhilePlaying
         }));
       } catch (err) {
         console.warn('無法儲存外觀設定:', err);
@@ -1135,6 +1277,8 @@
       barColor: initPrefs.barColor,
       barRowHeight: initPrefs.barRowHeight,
       speedPresets: initPrefs.speedPresets,
+      keepAwakeWhilePlaying: initPrefs.keepAwakeWhilePlaying,
+      trackLoopEnabled: false,
       markers: [],
       selectedIndex: -1,
       abLoopEnabled: false,
@@ -1155,8 +1299,11 @@
       exportBtn: document.getElementById('exportBtn'),
       importJsonBtn: document.getElementById('importJsonBtn'),
       jsonFileInput: document.getElementById('jsonFileInput'),
+      resetMarkersBtn: document.getElementById('resetMarkersBtn'),
       timelineContainer: document.getElementById('timelineContainer'),
       emptyState: document.getElementById('emptyState'),
+      jumpStartBtn: document.getElementById('jumpStartBtn'),
+      trackLoopToggleBtn: document.getElementById('trackLoopToggleBtn'),
       timeReadout: document.getElementById('timeReadout'),
       markerCount: document.getElementById('markerCount'),
       selectedMarkerInfo: document.getElementById('selectedMarkerInfo'),
@@ -1178,6 +1325,8 @@
       speedSlot0Input: document.getElementById('speedSlot0Input'),
       speedSlot1Input: document.getElementById('speedSlot1Input'),
       speedSlot3Input: document.getElementById('speedSlot3Input'),
+      keepAwakeToggle: document.getElementById('keepAwakeToggle'),
+      wakeLockStatusText: document.getElementById('wakeLockStatusText'),
       openSettingsBtn: document.getElementById('openSettingsBtn'),
       closeSettingsBtn: document.getElementById('closeSettingsBtn'),
       doneSettingsBtn: document.getElementById('doneSettingsBtn'),
@@ -1196,6 +1345,51 @@
       nudgePresets: Array.from(document.querySelectorAll('.nudge-pill')),
       customNudgeStepInput: document.getElementById('customNudgeStepInput')
     };
+
+    async function requestScreenWakeLock() {
+      if (!('wakeLock' in navigator) || typeof navigator.wakeLock.request !== 'function') {
+        el.wakeLockStatusText.textContent = '目前瀏覽器不支援螢幕喚醒鎖定，將依系統預設省電行為運作。';
+        return;
+      }
+      try {
+        if (wakeLockSentinel) return;
+        wakeLockSentinel = await navigator.wakeLock.request('screen');
+        el.wakeLockStatusText.textContent = '已啟用：播放期間將保持螢幕亮起，暫停或離開時自動釋放。';
+        wakeLockSentinel.addEventListener('release', () => {
+          wakeLockSentinel = null;
+        });
+      } catch {
+        el.wakeLockStatusText.textContent = '目前無法鎖定螢幕（可能受省電模式或背景狀態限制）。';
+      }
+    }
+
+    async function releaseScreenWakeLock() {
+      if (wakeLockSentinel) {
+        try {
+          await wakeLockSentinel.release();
+        } catch {}
+        wakeLockSentinel = null;
+      }
+    }
+
+    async function syncWakeLockState() {
+      const shouldLock = state.keepAwakeWhilePlaying && !audio.paused && !document.hidden;
+      if (shouldLock) {
+        await requestScreenWakeLock();
+      } else {
+        await releaseScreenWakeLock();
+        if (!state.keepAwakeWhilePlaying) {
+          el.wakeLockStatusText.textContent = '已關閉：允許手機依原本設定自動關螢幕省電。';
+        } else {
+          el.wakeLockStatusText.textContent = '已啟用：播放期間將保持螢幕亮起，暫停或離開時自動釋放。';
+        }
+      }
+    }
+
+    function syncAudioLoopProperty() {
+      audio.loop = Boolean(state.trackLoopEnabled && !state.abLoopEnabled);
+      el.trackLoopToggleBtn.classList.toggle('active', state.trackLoopEnabled);
+    }
 
     function renderPlayPauseIcon(isPaused) {
       if (isPaused) {
@@ -1266,6 +1460,9 @@
       document.documentElement.style.setProperty('--track-played', state.barColor);
       document.documentElement.style.setProperty('--bar-row-height', `${state.barRowHeight}px`);
 
+      el.keepAwakeToggle.checked = Boolean(state.keepAwakeWhilePlaying);
+      syncAudioLoopProperty();
+
       el.colorValueLabel.textContent = state.barColor.toLowerCase();
       el.customColorInput.value = /^#[0-9a-fA-F]{6}$/.test(state.barColor) ? state.barColor : '#2b7fff';
       el.colorSwatches.forEach((btn) => {
@@ -1300,6 +1497,43 @@
         syncPlayheadOnly();
       }
     }
+
+    el.keepAwakeToggle.addEventListener('change', async (e) => {
+      state.keepAwakeWhilePlaying = Boolean(e.target.checked);
+      savePrefs();
+      await syncWakeLockState();
+    });
+
+    el.jumpStartBtn.addEventListener('click', () => {
+      if (!audio.src && state.duration <= 0) return;
+      setPosition(0);
+      updateProgressVisuals();
+      syncPlayheadOnly();
+      saveFileData();
+    });
+
+    el.trackLoopToggleBtn.addEventListener('click', () => {
+      state.trackLoopEnabled = !state.trackLoopEnabled;
+      syncAudioLoopProperty();
+      saveFileData();
+    });
+
+    el.resetMarkersBtn.addEventListener('click', () => {
+      if (!state.markers.length && !state.abLoopEnabled) {
+        alert('目前沒有可重設的分段點。');
+        return;
+      }
+      if (!confirm('確定要清空目前音檔的所有黃色分段點嗎？')) return;
+      state.markers = [];
+      state.selectedIndex = -1;
+      state.abLoopEnabled = false;
+      state.abStart = null;
+      state.abEnd = null;
+      syncAudioLoopProperty();
+      saveFileData();
+      renderTimeline();
+      updateMarkerStatusUI();
+    });
 
     function setDrawerOpen(open) {
       el.settingsDrawer.classList.toggle('open', open);
@@ -1382,14 +1616,16 @@
       updateNudgeStep(e.target.value);
     });
 
-    el.resetSettingsBtn.addEventListener('click', () => {
+    el.resetSettingsBtn.addEventListener('click', async () => {
       state.barColor = DEFAULT_PREFS.barColor;
       state.barRowHeight = DEFAULT_PREFS.barRowHeight;
       state.rowSeconds = state.duration > 0 ? computeFitRowSeconds(state.duration) : DEFAULT_PREFS.rowSeconds;
       state.nudgeStep = DEFAULT_PREFS.nudgeStep;
       state.speedPresets = [...DEFAULT_SPEED_PRESETS];
+      state.keepAwakeWhilePlaying = DEFAULT_PREFS.keepAwakeWhilePlaying;
       savePrefs();
       applyPrefsToUI(true);
+      await syncWakeLockState();
     });
 
     window.addEventListener('resize', updateMarquee);
@@ -1415,6 +1651,7 @@
         selectedIndex: state.selectedIndex,
         lastTime: pos,
         playbackRate: state.playbackRate,
+        trackLoopEnabled: state.trackLoopEnabled,
         abLoopEnabled: state.abLoopEnabled,
         abStart: state.abStart,
         abEnd: state.abEnd,
@@ -1429,6 +1666,7 @@
           duration: state.duration,
           lastTime: pos,
           playbackRate: state.playbackRate,
+          trackLoopEnabled: state.trackLoopEnabled,
           markers: state.markers,
           selectedIndex: state.selectedIndex,
           abLoopEnabled: state.abLoopEnabled,
@@ -1461,6 +1699,7 @@
         state.abLoopEnabled = false;
         state.abStart = null;
         state.abEnd = null;
+        syncAudioLoopProperty();
         return;
       }
 
@@ -1710,9 +1949,10 @@
         el.abLoopInfo.textContent = `A-B 循環：${formatTime(state.abStart)} ～ ${formatTime(state.abEnd)}`;
         el.abLoopBtn.classList.add('active-mode');
       } else {
-        el.abLoopInfo.textContent = 'A-B 區間：未設定';
+        el.abLoopInfo.textContent = state.trackLoopEnabled ? 'A-B 區間：未設定（整首循環中）' : 'A-B 區間：未設定';
         el.abLoopBtn.classList.remove('active-mode');
       }
+      syncAudioLoopProperty();
     }
 
     function scrollToCurrentRowIfNeeded(forceCenter = false) {
@@ -1737,6 +1977,7 @@
         state.abLoopEnabled = false;
         state.abStart = null;
         state.abEnd = null;
+        syncAudioLoopProperty();
         return;
       }
       const idx = state.selectedIndex >= 0 ? state.selectedIndex : 0;
@@ -1747,6 +1988,7 @@
         state.abStart = state.markers[idx - 1];
         state.abEnd = state.markers[idx];
       }
+      syncAudioLoopProperty();
     }
 
     function applySavedMetadataForFile(fileName, fileSize, duration, preferredSavedTime = null) {
@@ -1761,6 +2003,7 @@
         state.abLoopEnabled = Boolean(saved.abLoopEnabled);
         state.abStart = saved.abStart ?? null;
         state.abEnd = saved.abEnd ?? null;
+        state.trackLoopEnabled = Boolean(saved.trackLoopEnabled);
         state.playbackRate = saved.playbackRate || 1.0;
         audio.playbackRate = state.playbackRate;
         audio.preservesPitch = true;
@@ -1780,6 +2023,7 @@
         state.abLoopEnabled = false;
         state.abStart = null;
         state.abEnd = null;
+        state.trackLoopEnabled = false;
         const resumePos = typeof preferredSavedTime === 'number' && preferredSavedTime > 0 && preferredSavedTime < state.duration
           ? preferredSavedTime
           : 0;
@@ -1789,6 +2033,7 @@
       }
 
       audio.pause();
+      syncAudioLoopProperty();
       sortMarkersAndKeepSelection();
       applyPrefsToUI(false);
       renderTimeline();
@@ -1869,13 +2114,15 @@
       updateProgressVisuals();
     });
 
-    audio.addEventListener('play', () => {
+    audio.addEventListener('play', async () => {
       updateProgressVisuals();
+      await syncWakeLockState();
     });
 
-    audio.addEventListener('pause', () => {
+    audio.addEventListener('pause', async () => {
       updateProgressVisuals();
       saveFileData();
+      await syncWakeLockState();
     });
 
     let lastSaveTick = 0;
@@ -1896,9 +2143,18 @@
       }
     });
 
-    window.addEventListener('pagehide', saveFileData);
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) saveFileData();
+    window.addEventListener('pagehide', async () => {
+      saveFileData();
+      await releaseScreenWakeLock();
+    });
+
+    document.addEventListener('visibilitychange', async () => {
+      if (document.hidden) {
+        saveFileData();
+        await releaseScreenWakeLock();
+      } else {
+        await syncWakeLockState();
+      }
     });
 
     el.rewind3Btn.addEventListener('click', () => {
@@ -2009,6 +2265,7 @@
       } else {
         state.abLoopEnabled = false;
       }
+      syncAudioLoopProperty();
       saveFileData();
       renderTimeline();
       updateMarkerStatusUI();
@@ -2117,6 +2374,7 @@
         state.abLoopEnabled = Boolean(latest && latest.abLoopEnabled);
         state.abStart = (latest && latest.abStart) ?? null;
         state.abEnd = (latest && latest.abEnd) ?? null;
+        state.trackLoopEnabled = Boolean(latest && latest.trackLoopEnabled);
         state.playbackRate = (latest && latest.playbackRate) || 1.0;
 
         el.fileTitle.textContent = state.fileName;
@@ -2125,6 +2383,7 @@
 
         el.speedSlider.value = String(state.playbackRate);
         syncSpeedPills(state.playbackRate);
+        syncAudioLoopProperty();
         el.saveStatus.style.display = state.markers.length > 0 ? 'inline-block' : 'none';
 
         if (idbRecord && idbRecord.blob) {
